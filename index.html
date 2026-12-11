@@ -415,7 +415,7 @@
           <div class="field">
             <label for="bleMode" data-i18n="lblBleMode">BLE write reliability</label>
             <select id="bleMode">
-              <option value="reliable" selected data-i18n="optReliable">With ACK (WriteWithResponse, 48 B)</option>
+              <option value="reliable" selected data-i18n="optReliable">With ACK (WriteWithResponse, row-aligned)</option>
               <option value="fast" data-i18n="optFast">No ACK (WriteWithoutResponse, 20 B)</option>
             </select>
           </div>
@@ -624,7 +624,7 @@
         lblPreset: 'Label size preset',
         optCustom: 'Custom size',
         lblBleMode: 'BLE write reliability',
-        optReliable: 'With ACK (WriteWithResponse, 48 B)',
+        optReliable: 'With ACK (WriteWithResponse, row-aligned)',
         optFast: 'No ACK (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Label height / printhead (px)',
         optTape12: '96 px (12 mm tape)',
@@ -716,7 +716,7 @@
         lblPreset: 'Předvolba rozměru štítku',
         optCustom: 'Vlastní rozměr',
         lblBleMode: 'Spolehlivost BLE zápisu',
-        optReliable: 'S potvrzením (WriteWithResponse, 48 B)',
+        optReliable: 'S potvrzením (WriteWithResponse, po řádcích)',
         optFast: 'Bez potvrzení (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Výška štítku / hlava (px)',
         optTape12: '96 px (12 mm páska)',
@@ -950,12 +950,13 @@
       const qrStr = el('qrText').value.trim();
       if (qrStr && typeof qrcode === 'function') {
         try {
-          qrObj = qrcode(0, 'M');
+          qrObj = qrcode(0, 'L');
           qrObj.addData(qrStr);
           qrObj.make();
           qrCount = qrObj.getModuleCount();
-          const qrBox = h - (hasBorder ? 2 * bMargin + 8 : 8);
-          qrCell = Math.max(1, Math.floor(qrBox / qrCount));
+          const minQuiet = Math.max(24, hasBorder ? 2 * bMargin + 12 : 24);
+          const qrBox = Math.max(40, h - minQuiet);
+          qrCell = Math.max(2, Math.floor(qrBox / qrCount));
           qrSize = qrCell * qrCount;
         } catch {
           qrObj = null;
@@ -1031,16 +1032,11 @@
       if (!autoLen && align === 'left') curX = sidePad;
       if (!autoLen && align === 'right') curX = Math.max(sidePad, w - sidePad - totalContentW);
 
+      let qrDrawPos = null;
       for (const blk of blocks) {
         if (blk === 'qr') {
           const oy = Math.floor((h - qrSize) / 2) + vOff;
-          for (let r = 0; r < qrCount; r++) {
-            for (let c = 0; c < qrCount; c++) {
-              if (qrObj.isDark(r, c)) {
-                octx.fillRect(curX + c * qrCell, oy + r * qrCell, qrCell, qrCell);
-              }
-            }
-          }
+          qrDrawPos = { x: curX, y: oy };
           curX += qrSize + blockGap;
         } else if (blk === 'icons') {
           const drawIconSize = iconCircle ? Math.min(iconSize, Math.floor(circleR * 1.32)) : iconSize;
@@ -1124,6 +1120,18 @@
       }
       ctx.putImageData(img, 0, 0);
 
+      // Draw QR pixel-exact after thresholding so modules never blur or bleed
+      if (qrObj && qrDrawPos) {
+        ctx.fillStyle = fg;
+        for (let r = 0; r < qrCount; r++) {
+          for (let c = 0; c < qrCount; c++) {
+            if (qrObj.isDark(r, c)) {
+              ctx.fillRect(qrDrawPos.x + c * qrCell, qrDrawPos.y + r * qrCell, qrCell, qrCell);
+            }
+          }
+        }
+      }
+
       const mmW = (w / 8).toFixed(1);
       const mmH = (h / 8).toFixed(1);
       el('previewMeta').textContent = t('previewMeta', { w, h, mmW, mmH });
@@ -1172,10 +1180,14 @@
       return { buffer, bytesPerRow, outH };
     }
 
-    async function writeChunked(char, data) {
+    async function writeChunked(char, data, rowBytes = 0) {
       const reliable = el('bleMode').value === 'reliable' && char.properties.write;
-      const chunkSize = reliable ? 48 : 20;
-      const delayMs = reliable ? 25 : 30;
+      let chunkSize = reliable ? 90 : 20;
+      if (reliable && rowBytes > 0 && rowBytes <= 96) {
+        // Align chunk size to whole raster rows within the 100-byte BLE MTU
+        chunkSize = Math.floor(96 / rowBytes) * rowBytes;
+      }
+      const delayMs = reliable ? 14 : 28;
 
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const chunk = data.slice(offset, offset + chunkSize);
@@ -1333,28 +1345,28 @@
           await writeChunked(ch, new Uint8Array([0x10, 0xff, 0xfe, 0x01]));
         }
 
-        // 2. GS v 0 hlavička + kopie + prázdné řádky pro posun za řezačku
+        // 2. GS v 0 header + copies + blank feed rows for cutter
         const header = new Uint8Array([0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH]);
-        const payload = new Uint8Array(header.length + bytesPerRow * totalRows);
-        payload.set(header, 0);
+        const bitmapPayload = new Uint8Array(bytesPerRow * totalRows);
 
         let rowOffset = 0;
         for (let c = 0; c < copies; c++) {
-          payload.set(buffer, header.length + rowOffset * bytesPerRow);
+          bitmapPayload.set(buffer, rowOffset * bytesPerRow);
           rowOffset += outH;
           if (c < copies - 1) {
             if (cutMarkRows > 0) {
               const midRow = rowOffset + Math.floor(gapRows / 2);
-              const markStart = header.length + midRow * bytesPerRow;
-              // Přerušovaná čárka pro střih (každý druhý bajt 0xAA)
+              const markStart = midRow * bytesPerRow;
+              // Dashed cut mark (every other dot)
               for (let b = 0; b < bytesPerRow; b++) {
-                payload[markStart + b] = 0xaa;
+                bitmapPayload[markStart + b] = 0xaa;
               }
             }
             rowOffset += gapRows;
           }
         }
-        await writeChunked(ch, payload);
+        await writeChunked(ch, header);
+        await writeChunked(ch, bitmapPayload, bytesPerRow);
 
         // 3. Konec tisku / posun
         if (mode === 'p10') {
