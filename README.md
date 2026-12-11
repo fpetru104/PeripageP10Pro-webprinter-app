@@ -1,8 +1,12 @@
 # PeriPage P10 Pro – Web Label Studio
 
+🌐 **English** | [Čeština](README.cs.md)
+
 A browser-based label designer and direct thermal printer app for **PeriPage P10 Pro** using the **Web Bluetooth API** — no official mobile app, drivers, or backend required.
 
-*(UI includes an instant **EN / CZ** language switcher in the header.)*
+**Live App (no installation required):**  
+👉 **[Launch PeriPage P10 Pro – Web Label Studio](https://fpetru104.github.io/PeripageP10Pro-webprinter-app/)**  
+*(Open in **Google Chrome** or **Microsoft Edge** on Windows, macOS, Linux, or Android. Includes an instant **EN / CZ** language switcher in the header.)*
 
 ## Features
 - **Direct Web Bluetooth connection** (Google Chrome / Microsoft Edge on Windows, macOS, and Android)
@@ -15,8 +19,8 @@ A browser-based label designer and direct thermal printer app for **PeriPage P10
 
 ## How to Run
 
-### Option 1: GitHub Pages (Recommended)
-The app is 100% static (`index.html`). Enable **Settings → Pages** in your GitHub repository (`main` branch, `/ (root)`). GitHub Pages serves over `https://`, so Web Bluetooth works out of the box.
+### Option 1: Online via GitHub Pages (Recommended)
+Open **[https://fpetru104.github.io/PeripageP10Pro-webprinter-app/](https://fpetru104.github.io/PeripageP10Pro-webprinter-app/)** in Chrome or Edge, turn on your PeriPage P10 Pro, and click **Connect Printer**. No downloads or setup needed.
 
 ### Option 2: Locally via Node.js
 Web Bluetooth requires `https://` or `http://localhost`.
