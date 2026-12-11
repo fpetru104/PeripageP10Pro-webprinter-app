@@ -140,7 +140,27 @@
       border: 1px solid var(--border);
       font-size: 0.88rem;
       margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
+    .battery-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .battery-pill.ok { border-color: var(--ok); color: #86efac; }
+    .battery-pill.warn { border-color: var(--warn); color: #fde68a; }
+    .battery-pill.err { border-color: var(--err); color: #fca5a5; }
     .status.ok { border-color: var(--ok); color: #86efac; }
     .status.err { border-color: var(--err); color: #fca5a5; }
     .status.warn { border-color: var(--warn); color: #fde68a; }
@@ -265,7 +285,10 @@
       </div>
     </header>
 
-    <div id="status" class="status" data-i18n="statusDisconnected">Disconnected. Turn on your PeriPage P10 Pro and click “Connect Printer”.</div>
+    <div id="status" class="status">
+      <span id="statusText" data-i18n="statusDisconnected">Disconnected. Turn on your PeriPage P10 Pro and click “Connect Printer”.</span>
+      <span id="batteryPill" class="battery-pill" style="display:none;"></span>
+    </div>
 
     <div class="grid">
       <!-- Label Editor -->
@@ -536,6 +559,7 @@
     let activeChars = {};
     let mdiIcons = [];
     let selectedIcons = [];
+    let pendingBatteryQuery = false;
     let currentLang = localStorage.getItem('pp_lang') || 'en';
     let lastStatusKey = 'statusDisconnected';
     let lastStatusParams = {};
@@ -870,9 +894,20 @@
       lastStatusKey = key;
       lastStatusParams = params;
       lastStatusCls = cls;
-      const s = el('status');
-      s.textContent = t(key, params);
-      s.className = 'status' + (cls ? ' ' + cls : '');
+      el('statusText').textContent = t(key, params);
+      el('status').className = 'status' + (cls ? ' ' + cls : '');
+    }
+
+    function updateBatteryPill(pct) {
+      const pill = el('batteryPill');
+      if (pct === null || pct === undefined) {
+        pill.style.display = 'none';
+        return;
+      }
+      const cls = pct > 30 ? 'ok' : (pct > 15 ? 'warn' : 'err');
+      pill.className = `battery-pill ${cls}`;
+      pill.textContent = `🔋 ${pct}%`;
+      pill.style.display = 'inline-flex';
     }
 
     function toHex(dv) {
@@ -1179,6 +1214,7 @@
 
         device.addEventListener('gattserverdisconnected', () => {
           setStatusKey('statusPrinterDisconnected', {}, 'warn');
+          updateBatteryPill(null);
           el('btnDisconnect').disabled = true;
           el('btnPrint').disabled = true;
           el('btnFeed').disabled = true;
@@ -1205,10 +1241,26 @@
             await ch.startNotifications();
             ch.addEventListener('characteristicvaluechanged', (ev) => {
               const dv = ev.target.value;
+              if (pendingBatteryQuery && dv.byteLength >= 1 && dv.byteLength <= 2) {
+                const pct = dv.byteLength === 2 ? dv.getUint8(1) : dv.getUint8(0);
+                if (pct <= 100) {
+                  pendingBatteryQuery = false;
+                  updateBatteryPill(pct);
+                  log(`Battery: ${pct}% (${toHex(dv)})`);
+                  return;
+                }
+              }
               log(`RX [${cUuid.slice(4, 8)}]: ${toHex(dv)}`);
             });
           } catch {}
         }
+
+        // Automatically query battery on connect
+        try {
+          const ch = await getSelectedWriteChar();
+          pendingBatteryQuery = true;
+          await writeChunked(ch, new Uint8Array([0x10, 0xff, 0x50, 0xf1]));
+        } catch {}
       } catch (e) {
         if (e.name !== 'NotFoundError') {
           setStatusKey('statusConnectErr', { msg: e.message }, 'err');
@@ -1226,9 +1278,11 @@
     el('btnBattery').addEventListener('click', async () => {
       try {
         const ch = await getSelectedWriteChar();
-        await writeChunked(ch, new Uint8Array([0x10, 0xff, 0x50, 0xf1]), 20, 0);
+        pendingBatteryQuery = true;
+        await writeChunked(ch, new Uint8Array([0x10, 0xff, 0x50, 0xf1]));
         log('TX: Battery query (10 ff 50 f1)');
       } catch (e) {
+        pendingBatteryQuery = false;
         log(`Error: ${e.message}`);
       }
     });
