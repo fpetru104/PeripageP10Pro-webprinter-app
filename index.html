@@ -360,6 +360,8 @@
 
         <div class="checkbox-row">
           <label class="check"><input type="checkbox" id="chkBold" checked /> <span data-i18n="chkBold">Bold</span></label>
+          <label class="check"><input type="checkbox" id="chkUppercase" /> <span data-i18n="chkUppercase">Uppercase (ABC)</span></label>
+          <label class="check"><input type="checkbox" id="chkSingleLine" /> <span data-i18n="chkSingleLine">Single line</span></label>
           <label class="check"><input type="checkbox" id="chkBorder" /> <span data-i18n="chkBorder">Border</span></label>
           <label class="check"><input type="checkbox" id="chkIconCircle" /> <span data-i18n="chkIconCircle">Circle around icons</span></label>
           <label class="check"><input type="checkbox" id="chkInvert" /> <span data-i18n="chkInvert">Invert (white on black)</span></label>
@@ -368,7 +370,7 @@
 
         <div class="icon-picker-box">
           <label style="display:block; margin-bottom:6px; font-weight:600; color:var(--text);" data-i18n="lblMdiTitle">
-            Material Design Icons (Home Assistant / MDI – 7,400+ icons)
+            Material Design Icons
           </label>
           <div class="row">
             <div class="field" style="margin-bottom:0;">
@@ -620,11 +622,13 @@
         lblQr: 'QR code (optional, e.g. URL or text)',
         phQr: 'Leave empty for no QR',
         chkBold: 'Bold',
+        chkUppercase: 'Uppercase (ABC)',
+        chkSingleLine: 'Single line',
         chkBorder: 'Border',
         chkIconCircle: 'Circle around icons',
         chkInvert: 'Invert (white on black)',
         chkAutoLength: 'Auto length to fit content',
-        lblMdiTitle: 'Material Design Icons (Home Assistant / MDI – 7,400+ icons)',
+        lblMdiTitle: 'Material Design Icons',
         lblIconSearch: 'Search icon (supports e.g. mdi:home)',
         phIconSearch: 'e.g. wifi, power, usb, lightbulb...',
         lblIconPos: 'Position',
@@ -719,11 +723,13 @@
         lblQr: 'QR kód (volitelné, např. URL nebo kód)',
         phQr: 'Nech prázdné bez QR',
         chkBold: 'Tučně',
+        chkUppercase: 'Velká písmena (ABC)',
+        chkSingleLine: 'Jednořádkový text',
         chkBorder: 'Rámeček',
         chkIconCircle: 'Kruhový rámeček kolem ikon',
         chkInvert: 'Invertovat (bílá na černé)',
         chkAutoLength: 'Auto délka podle obsahu',
-        lblMdiTitle: 'Material Design Ikony (Home Assistant / MDI – 7 400+ ikon)',
+        lblMdiTitle: 'Material Design Ikony',
         lblIconSearch: 'Hledat ikonu (podporuje i např. mdi:home)',
         phIconSearch: 'Např. wifi, power, usb, lightbulb...',
         lblIconPos: 'Pozice',
@@ -954,8 +960,11 @@
       const hasBorder = el('chkBorder').checked;
       const autoLen = el('chkAutoLength').checked;
 
-      const rawText = el('labelText').value;
-      const lines = rawText.split('\n');
+      let rawText = el('labelText').value;
+      if (el('chkUppercase').checked) rawText = rawText.toUpperCase();
+      const lines = el('chkSingleLine').checked
+        ? [rawText.replace(/\r?\n+/g, ' ').trim()]
+        : rawText.split('\n');
       const hasText = lines.some(l => l.trim().length > 0);
       const fontSize = parseInt(el('fontSize').value, 10) || 24;
       const bold = el('chkBold').checked ? 'bold ' : '';
@@ -1516,7 +1525,7 @@
       }
     });
 
-    ['labelText', 'fontSize', 'fontFamily', 'layoutDir', 'textAlign', 'qrText', 'chkBold', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
+    ['labelText', 'fontSize', 'fontFamily', 'layoutDir', 'textAlign', 'qrText', 'chkBold', 'chkUppercase', 'chkSingleLine', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
       .forEach(id => {
         el(id).addEventListener('input', renderPreview);
         el(id).addEventListener('change', renderPreview);
