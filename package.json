@@ -1,0 +1,19 @@
+{
+  "name": "peripage-p10pro-web-studio",
+  "version": "1.0.0",
+  "description": "Web Bluetooth label designer and printer for PeriPage P10 Pro",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "peripage",
+    "p10-pro",
+    "web-bluetooth",
+    "thermal-printer",
+    "label-maker",
+    "mdi",
+    "home-assistant"
+  ],
+  "license": "MIT"
+}

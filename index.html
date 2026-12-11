@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeriPage P10 Pro – Web Label Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 2px 0 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 8px 0 12px;
+    }
+    label.check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    button.secondary:hover { background: #475569; }
+    button.success {
+      background: var(--ok);
+      color: #052e16;
+    }
+    button.success:hover { background: #16a34a; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .status.ok { border-color: var(--ok); color: #86efac; }
+    .status.err { border-color: var(--err); color: #fca5a5; }
+    .status.warn { border-color: var(--warn); color: #fde68a; }
+    .preview-wrap {
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 170px;
+      overflow: auto;
+    }
+    canvas#previewCanvas {
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+    }
+    .preview-meta {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    pre#log {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 200px;
+      overflow: auto;
+      font-size: 0.8rem;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .icon-picker-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .icon-btn:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+    .icon-btn.selected {
+      background: #0ea5e9;
+      color: #082f49;
+    }
+    .icon-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .selected-icons-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .icon-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .icon-chip:hover {
+      border-color: var(--err);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PeriPage P10 Pro – Web Label Studio</h1>
+        <p class="subtitle"><span data-i18n="subtitlePrefix">Direct browser label printing via Web Bluetooth</span> (<code>PPG_P10Pro_*_BLE</code>)</p>
+      </div>
+      <div class="btn-group">
+        <button id="btnLang" class="secondary" title="Switch language / Přepnout jazyk">CZ</button>
+        <button id="btnConnect" data-i18n="btnConnect">Connect Printer</button>
+        <button id="btnDisconnect" class="secondary" disabled data-i18n="btnDisconnect">Disconnect</button>
+        <button id="btnBattery" class="secondary" disabled data-i18n="btnBattery">Battery</button>
+      </div>
+    </header>
+
+    <div id="status" class="status" data-i18n="statusDisconnected">Disconnected. Turn on your PeriPage P10 Pro and click “Connect Printer”.</div>
+
+    <div class="grid">
+      <!-- Label Editor -->
+      <div class="card">
+        <h2 data-i18n="secDesign">1. Label Design</h2>
+        <div class="field">
+          <label for="labelText" data-i18n="lblText">Label text (supports multiple lines)</label>
+          <textarea id="labelText">LABEL TEST&#10;PeriPage P10 Pro</textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="fontSize" data-i18n="lblFontSize">Font size (px)</label>
+            <input type="number" id="fontSize" value="28" min="10" max="80" />
+          </div>
+          <div class="field">
+            <label for="fontFamily" data-i18n="lblFont">Font</label>
+            <select id="fontFamily">
+              <optgroup label="Sans-serif (modern)" data-i18n-group="grpSans">
+                <option value="'Roboto', Arial, sans-serif">Roboto</option>
+                <option value="'Roboto Condensed', Arial, sans-serif" data-i18n="optRobotoCond">Roboto Condensed (narrow)</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                <option value="Verdana, sans-serif" data-i18n="optVerdana">Verdana (wide, high legibility)</option>
+                <option value="Tahoma, sans-serif" data-i18n="optTahoma">Tahoma (compact)</option>
+                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+              </optgroup>
+              <optgroup label="Display / Bold" data-i18n-group="grpDisplay">
+                <option value="'Oswald', Impact, sans-serif" data-i18n="optOswald">Oswald (tall narrow)</option>
+                <option value="Impact, sans-serif" data-i18n="optImpact">Impact (heavy headings)</option>
+              </optgroup>
+              <optgroup label="Monospace (technical)" data-i18n-group="grpMono">
+                <option value="'JetBrains Mono', Consolas, monospace">JetBrains Mono</option>
+                <option value="Consolas, monospace">Consolas</option>
+                <option value="'Courier New', monospace">Courier New</option>
+              </optgroup>
+              <optgroup label="Serif / Handwriting" data-i18n-group="grpSerif">
+                <option value="'Playfair Display', Georgia, serif" data-i18n="optPlayfair">Playfair Display (elegant)</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Caveat', cursive" data-i18n="optCaveat">Caveat (handwritten)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="textAlign" data-i18n="lblAlign">Text alignment</label>
+            <select id="textAlign">
+              <option value="center" data-i18n="optCenter">Center</option>
+              <option value="left" data-i18n="optLeft">Left</option>
+              <option value="right" data-i18n="optRight">Right</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qrText" data-i18n="lblQr">QR code (optional, e.g. URL or text)</label>
+            <input type="text" id="qrText" data-i18n-placeholder="phQr" placeholder="Leave empty for no QR" />
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <label class="check"><input type="checkbox" id="chkBold" checked /> <span data-i18n="chkBold">Bold</span></label>
+          <label class="check"><input type="checkbox" id="chkBorder" /> <span data-i18n="chkBorder">Border</span></label>
+          <label class="check"><input type="checkbox" id="chkIconCircle" /> <span data-i18n="chkIconCircle">Circle around icons</span></label>
+          <label class="check"><input type="checkbox" id="chkInvert" /> <span data-i18n="chkInvert">Invert (white on black)</span></label>
+          <label class="check"><input type="checkbox" id="chkAutoLength" checked /> <span data-i18n="chkAutoLength">Auto length to fit content</span></label>
+        </div>
+
+        <div class="icon-picker-box">
+          <label style="display:block; margin-bottom:6px; font-weight:600; color:var(--text);" data-i18n="lblMdiTitle">
+            Material Design Icons (Home Assistant / MDI – 7,400+ icons)
+          </label>
+          <div class="row">
+            <div class="field" style="margin-bottom:0;">
+              <label for="iconSearch" data-i18n="lblIconSearch">Search icon (supports e.g. mdi:home)</label>
+              <input type="text" id="iconSearch" data-i18n-placeholder="phIconSearch" placeholder="e.g. wifi, power, usb, lightbulb..." />
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="iconPos" data-i18n="lblIconPos">Position</label>
+                <select id="iconPos">
+                  <option value="left" selected data-i18n="optLeft">Left</option>
+                  <option value="right" data-i18n="optRight">Right</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="iconSize" data-i18n="lblIconSize">Size (px)</label>
+                <input type="number" id="iconSize" value="88" min="16" max="360" step="2" />
+              </div>
+            </div>
+          </div>
+          <div id="iconGrid" class="icon-grid">
+            <span style="grid-column:1/-1; color:var(--muted); font-size:0.82rem; padding:8px;" data-i18n="loadingIcons">Loading 7,447 icons catalog…</span>
+          </div>
+          <div id="selectedIconsBar" class="selected-icons-bar"></div>
+          <div class="icon-meta-bar">
+            <span id="iconStatus">Selected icons: 0 (click an icon to add)</span>
+            <button id="btnClearIcon" class="secondary" style="padding:4px 10px; font-size:0.78rem;" disabled data-i18n="btnClearIcons">Clear all</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview and Print Settings -->
+      <div class="card">
+        <h2 data-i18n="secPreview">2. Preview & Print Settings</h2>
+        <div class="preview-wrap">
+          <canvas id="previewCanvas" width="280" height="96"></canvas>
+          <div id="previewMeta" class="preview-meta">280 × 96 px (35 × 12 mm @ 203 dpi)</div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div class="field">
+            <label for="labelPreset" data-i18n="lblPreset">Label size preset</label>
+            <select id="labelPreset">
+              <option value="96x224">12 × 28 mm (96 × 224 px)</option>
+              <option value="96x240">12 × 30 mm (96 × 240 px)</option>
+              <option value="96x320">12 × 40 mm (96 × 320 px)</option>
+              <option value="120x240" selected>15 × 30 mm (120 × 240 px)</option>
+              <option value="120x320">15 × 40 mm (120 × 320 px)</option>
+              <option value="custom" data-i18n="optCustom">Custom size</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bleMode" data-i18n="lblBleMode">BLE write reliability</label>
+            <select id="bleMode">
+              <option value="reliable" selected data-i18n="optReliable">With ACK (WriteWithResponse, 48 B)</option>
+              <option value="fast" data-i18n="optFast">No ACK (WriteWithoutResponse, 20 B)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="headWidth" data-i18n="lblHeadWidth">Label height / printhead (px)</label>
+            <select id="headWidth">
+              <option value="96" data-i18n="optTape12">96 px (12 mm tape)</option>
+              <option value="120" selected data-i18n="optTape15">120 px (15 mm tape)</option>
+              <option value="384">384 px (48 mm)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="labelLength" data-i18n="lblLength">Label length (px)</label>
+            <input type="number" id="labelLength" value="240" min="64" max="1200" step="8" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="verticalOffset" data-i18n="lblVOffset">Vertical offset (px, − up / + down)</label>
+            <input type="number" id="verticalOffset" value="0" min="-40" max="40" step="1" />
+          </div>
+          <div class="field">
+            <label for="borderMargin" data-i18n="lblBMargin">Border margin (px)</label>
+            <input type="number" id="borderMargin" value="6" min="0" max="24" step="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="rotation" data-i18n="lblRotation">Print orientation</label>
+            <select id="rotation">
+              <option value="90" selected data-i18n="optRot90">Rotate 90° (horizontal label)</option>
+              <option value="270" data-i18n="optRot270">Rotate 270° (reverse)</option>
+              <option value="0" data-i18n="optRot0">No rotation (0°)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="density" data-i18n="lblDensity">Print density (0–2)</label>
+            <select id="density">
+              <option value="0" data-i18n="optDens0">Light (0)</option>
+              <option value="1" data-i18n="optDens1">Medium (1)</option>
+              <option value="2" selected data-i18n="optDens2">Dark (2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="protocolMode" data-i18n="lblProtocol">Protocol / print mode</label>
+            <select id="protocolMode">
+              <option value="p10" selected>PeriPage Label (10 FF F1 02 + 1D 76 30 + F1 45)</option>
+              <option value="a6">PeriPage Classic (10 FF FE 01 + 1D 76 30 + 1B 4A)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bleChannel" data-i18n="lblBleChannel">BLE channel</label>
+            <select id="bleChannel">
+              <option value="0000ff02-0000-1000-8000-00805f9b34fb" selected data-i18n="optChFf02">FF02 (PeriPage primary)</option>
+              <option value="00002af1-0000-1000-8000-00805f9b34fb">2AF1 (18F0 Printer)</option>
+              <option value="49535343-8841-43f4-a8d4-ecbe34729bb3">ISSC UART (49535343)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="edgeMode" data-i18n="lblEdgeMode">Edge quality (1-bit conversion)</label>
+            <select id="edgeMode">
+              <option value="smooth" selected data-i18n="optEdgeSmooth">Smooth threshold (2× supersampling)</option>
+              <option value="sharp" data-i18n="optEdgeSharp">Sharp threshold (1:1)</option>
+              <option value="atkinson" data-i18n="optEdgeAtkinson">Atkinson dithering (fine raster)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bwThreshold" data-i18n="lblThreshold">Black threshold (80–210, higher = fuller edges)</label>
+            <input type="number" id="bwThreshold" value="135" min="80" max="210" step="5" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="cutterFeedMm" data-i18n="lblCutterFeed">Post-print cutter feed (mm)</label>
+            <input type="number" id="cutterFeedMm" value="12" min="0" max="35" step="1" />
+          </div>
+          <div class="field">
+            <label for="copyCount" data-i18n="lblCopies">Batch copies (saves paper)</label>
+            <input type="number" id="copyCount" value="1" min="1" max="20" step="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="copyGapMm" data-i18n="lblCopyGap">Gap between copies (mm)</label>
+            <input type="number" id="copyGapMm" value="3" min="0" max="20" step="1" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label class="check"><input type="checkbox" id="chkCutMark" checked /> <span data-i18n="chkCutMark">Thin cut mark between copies</span></label>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button id="btnPrint" class="success" disabled data-i18n="btnPrint">Print Label</button>
+          <button id="btnFeed" class="secondary" disabled data-i18n="btnFeed">Feed Paper</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;" data-i18n="secLog">Communication Log</h2>
+        <button id="btnClearLog" class="secondary" style="padding:5px 10px; font-size:0.8rem;" data-i18n="btnClearLog">Clear</button>
+      </div>
+      <pre id="log"></pre>
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_MAP = {
+      '0000ff02-0000-1000-8000-00805f9b34fb': '0000ff00-0000-1000-8000-00805f9b34fb',
+      '00002af1-0000-1000-8000-00805f9b34fb': '000018f0-0000-1000-8000-00805f9b34fb',
+      '49535343-8841-43f4-a8d4-ecbe34729bb3': '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+    };
+
+    const OPTIONAL_SERVICES = [
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+    ];
+
+    const el = (id) => document.getElementById(id);
+    const canvas = el('previewCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    let device = null;
+    let server = null;
+    let activeChars = {};
+    let mdiIcons = [];
+    let selectedIcons = [];
+    let currentLang = localStorage.getItem('pp_lang') || 'en';
+    let lastStatusKey = 'statusDisconnected';
+    let lastStatusParams = {};
+    let lastStatusCls = '';
+
+    const I18N = {
+      en: {
+        subtitlePrefix: 'Direct browser label printing via Web Bluetooth',
+        btnConnect: 'Connect Printer',
+        btnDisconnect: 'Disconnect',
+        btnBattery: 'Battery',
+        statusDisconnected: 'Disconnected. Turn on your PeriPage P10 Pro and click “Connect Printer”.',
+        statusSearching: 'Searching for printer…',
+        statusConnected: 'Connected to {name}',
+        statusPrinterDisconnected: 'Printer disconnected.',
+        statusSelectionCancelled: 'Device selection cancelled.',
+        statusNoWebBt: 'Web Bluetooth is not supported in this browser. Use Google Chrome or Microsoft Edge.',
+        statusConnectErr: 'Connection error: {msg}',
+        statusSending: 'Sending label to printer…',
+        statusSent: 'Label sent!',
+        statusPrintErr: 'Print error: {msg}',
+        secDesign: '1. Label Design',
+        lblText: 'Label text (supports multiple lines)',
+        lblFontSize: 'Font size (px)',
+        lblFont: 'Font',
+        grpSans: 'Sans-serif (modern)',
+        optRobotoCond: 'Roboto Condensed (narrow)',
+        optVerdana: 'Verdana (wide, high legibility)',
+        optTahoma: 'Tahoma (compact)',
+        grpDisplay: 'Display / Bold',
+        optOswald: 'Oswald (tall narrow)',
+        optImpact: 'Impact (heavy headings)',
+        grpMono: 'Monospace (technical)',
+        grpSerif: 'Serif / Handwriting',
+        optPlayfair: 'Playfair Display (elegant)',
+        optCaveat: 'Caveat (handwritten)',
+        lblAlign: 'Text alignment',
+        optCenter: 'Center',
+        optLeft: 'Left',
+        optRight: 'Right',
+        lblQr: 'QR code (optional, e.g. URL or text)',
+        phQr: 'Leave empty for no QR',
+        chkBold: 'Bold',
+        chkBorder: 'Border',
+        chkIconCircle: 'Circle around icons',
+        chkInvert: 'Invert (white on black)',
+        chkAutoLength: 'Auto length to fit content',
+        lblMdiTitle: 'Material Design Icons (Home Assistant / MDI – 7,400+ icons)',
+        lblIconSearch: 'Search icon (supports e.g. mdi:home)',
+        phIconSearch: 'e.g. wifi, power, usb, lightbulb...',
+        lblIconPos: 'Position',
+        lblIconSize: 'Size (px)',
+        loadingIcons: 'Loading 7,447 icons catalog…',
+        btnClearIcons: 'Clear all',
+        iconsEmpty: 'Selected icons: 0 (click an icon to add)',
+        iconsSelected: 'Selected icons ({n}) – click a chip to remove:',
+        iconsNoneFound: 'No icons found. Try an English keyword (e.g. cable, box, lamp).',
+        iconsLoadErr: 'Failed to load icon catalog: {msg}',
+        iconAddTitle: 'Add mdi:{name}',
+        iconRemoveTitle: 'Click to remove',
+        secPreview: '2. Preview & Print Settings',
+        lblPreset: 'Label size preset',
+        optCustom: 'Custom size',
+        lblBleMode: 'BLE write reliability',
+        optReliable: 'With ACK (WriteWithResponse, 48 B)',
+        optFast: 'No ACK (WriteWithoutResponse, 20 B)',
+        lblHeadWidth: 'Label height / printhead (px)',
+        optTape12: '96 px (12 mm tape)',
+        optTape15: '120 px (15 mm tape)',
+        lblLength: 'Label length (px)',
+        lblVOffset: 'Vertical offset (px, − up / + down)',
+        lblBMargin: 'Border margin (px)',
+        lblRotation: 'Print orientation',
+        optRot90: 'Rotate 90° (horizontal label)',
+        optRot270: 'Rotate 270° (reverse)',
+        optRot0: 'No rotation (0°)',
+        lblDensity: 'Print density (0–2)',
+        optDens0: 'Light (0)',
+        optDens1: 'Medium (1)',
+        optDens2: 'Dark (2)',
+        lblProtocol: 'Protocol / print mode',
+        lblBleChannel: 'BLE channel',
+        optChFf02: 'FF02 (PeriPage primary)',
+        lblEdgeMode: 'Edge quality (1-bit conversion)',
+        optEdgeSmooth: 'Smooth threshold (2× supersampling)',
+        optEdgeSharp: 'Sharp threshold (1:1)',
+        optEdgeAtkinson: 'Atkinson dithering (fine raster)',
+        lblThreshold: 'Black threshold (80–210, higher = fuller edges)',
+        lblCutterFeed: 'Post-print cutter feed (mm)',
+        lblCopies: 'Batch copies (saves paper)',
+        lblCopyGap: 'Gap between copies (mm)',
+        chkCutMark: 'Thin cut mark between copies',
+        btnPrint: 'Print Label',
+        btnFeed: 'Feed Paper',
+        secLog: 'Communication Log',
+        btnClearLog: 'Clear',
+        previewMeta: '{w} × {h} px ({mmW} × {mmH} mm @ 203 dpi)'
+      },
+      cs: {
+        subtitlePrefix: 'Přímý tisk vlastních štítků z prohlížeče přes Web Bluetooth',
+        btnConnect: 'Připojit tiskárnu',
+        btnDisconnect: 'Odpojit',
+        btnBattery: 'Baterie',
+        statusDisconnected: 'Nepřipojeno. Zapni tiskárnu PeriPage P10 Pro a klikni na „Připojit tiskárnu“.',
+        statusSearching: 'Hledám tiskárnu…',
+        statusConnected: 'Připojeno k {name}',
+        statusPrinterDisconnected: 'Tiskárna odpojena.',
+        statusSelectionCancelled: 'Výběr zrušen.',
+        statusNoWebBt: 'Web Bluetooth není v tomto prohlížeči podporováno. Použij Chrome nebo Edge.',
+        statusConnectErr: 'Chyba připojení: {msg}',
+        statusSending: 'Odesílám štítek do tiskárny…',
+        statusSent: 'Štítek odeslán!',
+        statusPrintErr: 'Chyba tisku: {msg}',
+        secDesign: '1. Návrh štítku',
+        lblText: 'Text štítku (podporuje více řádků)',
+        lblFontSize: 'Velikost písma (px)',
+        lblFont: 'Písmo',
+        grpSans: 'Bezpatková (moderní)',
+        optRobotoCond: 'Roboto Condensed (úzké)',
+        optVerdana: 'Verdana (široké, dobře čitelné)',
+        optTahoma: 'Tahoma (kompaktní)',
+        grpDisplay: 'Výrazná / Nadpisová',
+        optOswald: 'Oswald (vysoké úzké)',
+        optImpact: 'Impact (tučné nadpisy)',
+        grpMono: 'Strojopis (technické)',
+        grpSerif: 'Patková / Psací',
+        optPlayfair: 'Playfair Display (elegantní)',
+        optCaveat: 'Caveat (ručně psané)',
+        lblAlign: 'Zarovnání textu',
+        optCenter: 'Na střed',
+        optLeft: 'Doleva',
+        optRight: 'Doprava',
+        lblQr: 'QR kód (volitelné, např. URL nebo kód)',
+        phQr: 'Nech prázdné bez QR',
+        chkBold: 'Tučně',
+        chkBorder: 'Rámeček',
+        chkIconCircle: 'Kruhový rámeček kolem ikon',
+        chkInvert: 'Invertovat (bílá na černé)',
+        chkAutoLength: 'Auto délka podle obsahu',
+        lblMdiTitle: 'Material Design Ikony (Home Assistant / MDI – 7 400+ ikon)',
+        lblIconSearch: 'Hledat ikonu (podporuje i např. mdi:home)',
+        phIconSearch: 'Např. wifi, power, usb, lightbulb...',
+        lblIconPos: 'Pozice',
+        lblIconSize: 'Velikost (px)',
+        loadingIcons: 'Načítám katalog 7 447 ikon…',
+        btnClearIcons: 'Odebrat všechny',
+        iconsEmpty: 'Vybrané ikony: 0 (kliknutím na ikonu ji přidáš)',
+        iconsSelected: 'Vybrané ikony ({n}) – kliknutím na štítek ikonu odebereš:',
+        iconsNoneFound: 'Žádná ikona nenalezena. Zkus anglický název (např. cable, box, lamp).',
+        iconsLoadErr: 'Nepodařilo se načíst katalog ikon: {msg}',
+        iconAddTitle: 'Přidat mdi:{name}',
+        iconRemoveTitle: 'Kliknutím odebereš',
+        secPreview: '2. Náhled a nastavení tisku',
+        lblPreset: 'Předvolba rozměru štítku',
+        optCustom: 'Vlastní rozměr',
+        lblBleMode: 'Spolehlivost BLE zápisu',
+        optReliable: 'S potvrzením (WriteWithResponse, 48 B)',
+        optFast: 'Bez potvrzení (WriteWithoutResponse, 20 B)',
+        lblHeadWidth: 'Výška štítku / hlava (px)',
+        optTape12: '96 px (12 mm páska)',
+        optTape15: '120 px (15 mm páska)',
+        lblLength: 'Délka štítku (px)',
+        lblVOffset: 'Vertikální posun obsahu (px, − nahoru / + dolů)',
+        lblBMargin: 'Okraj rámečku (px)',
+        lblRotation: 'Orientace tisku',
+        optRot90: 'Otočit 90° (horizontální štítek)',
+        optRot270: 'Otočit 270° (opačný směr)',
+        optRot0: 'Bez otočení (0°)',
+        lblDensity: 'Sytost tisku (0–2)',
+        optDens0: 'Světlá (0)',
+        optDens1: 'Střední (1)',
+        optDens2: 'Tmavá (2)',
+        lblProtocol: 'Protokol / režim tisku',
+        lblBleChannel: 'BLE kanál',
+        optChFf02: 'FF02 (PeriPage primární)',
+        lblEdgeMode: 'Kvalita hran (převod na 1-bit)',
+        optEdgeSmooth: 'Vyhlazený práh (2× supersampling)',
+        optEdgeSharp: 'Ostrý práh (1:1)',
+        optEdgeAtkinson: 'Atkinson dithering (jemný rastr)',
+        lblThreshold: 'Práh černé (80–210, vyšší = plnější hrany)',
+        lblCutterFeed: 'Posun za nůžky po tisku (mm)',
+        lblCopies: 'Počet kopií za sebou (šetří papír)',
+        lblCopyGap: 'Mezera mezi kopiemi (mm)',
+        chkCutMark: 'Tenká čárka pro střih mezi kopiemi',
+        btnPrint: 'Vytisknout štítek',
+        btnFeed: 'Posunout papír',
+        secLog: 'Komunikační log',
+        btnClearLog: 'Vyčistit',
+        previewMeta: '{w} × {h} px ({mmW} × {mmH} mm při 203 dpi)'
+      }
+    };
+
+    function t(key, params = {}) {
+      const dict = I18N[currentLang] || I18N.en;
+      let str = dict[key] || I18N.en[key] || key;
+      for (const [k, v] of Object.entries(params)) {
+        str = str.replace(`{${k}}`, v);
+      }
+      return str;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('pp_lang', lang);
+      document.documentElement.lang = lang;
+      el('btnLang').textContent = lang === 'en' ? 'CZ' : 'EN';
+
+      document.querySelectorAll('[data-i18n]').forEach(node => {
+        const key = node.getAttribute('data-i18n');
+        node.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+        const key = node.getAttribute('data-i18n-placeholder');
+        node.placeholder = t(key);
+      });
+      document.querySelectorAll('[data-i18n-group]').forEach(node => {
+        const key = node.getAttribute('data-i18n-group');
+        node.label = t(key);
+      });
+
+      setStatusKey(lastStatusKey, lastStatusParams, lastStatusCls);
+      renderSelectedIconsBar();
+      renderIconGrid();
+      renderPreview();
+    }
+
+    const POPULAR_ICONS = [
+      'home', 'home-assistant', 'lightbulb', 'power-plug', 'wifi', 'router-wireless',
+      'usb', 'battery', 'thermometer', 'water', 'flash', 'wrench', 'tools',
+      'archive', 'package-variant', 'folder', 'star', 'alert', 'check-circle',
+      'lock', 'key', 'trash-can', 'recycle', 'coffee', 'fridge', 'washing-machine',
+      'cctv', 'speaker', 'television', 'printer', 'qrcode', 'lan', 'server',
+      'sd', 'harddisk', 'cable-data', 'ethernet', 'bluetooth', 'fan', 'fire',
+      'snowflake', 'leaf', 'dog', 'cat', 'car', 'bike', 'music', 'camera'
+    ];
+
+    async function loadMdiCatalog() {
+      try {
+        const res = await fetch('https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/meta.json');
+        mdiIcons = await res.json();
+        renderIconGrid();
+        if (document.fonts) {
+          await document.fonts.load("64px 'Material Design Icons'");
+          renderPreview();
+        }
+      } catch (e) {
+        el('iconGrid').innerHTML = `<span style="grid-column:1/-1; color:#fca5a5; font-size:0.82rem; padding:8px;">${t('iconsLoadErr', { msg: e.message })}</span>`;
+      }
+    }
+
+    function renderIconGrid() {
+      const grid = el('iconGrid');
+      if (!mdiIcons.length) return;
+
+      const rawQ = el('iconSearch').value.trim().toLowerCase().replace(/^mdi:/, '');
+      let matches;
+      if (!rawQ) {
+        const popSet = new Set(POPULAR_ICONS);
+        const pop = POPULAR_ICONS
+          .map(name => mdiIcons.find(ic => ic.name === name))
+          .filter(Boolean);
+        const rest = mdiIcons.filter(ic => !popSet.has(ic.name)).slice(0, 72);
+        matches = [...pop, ...rest];
+      } else {
+        matches = mdiIcons
+          .filter(ic =>
+            ic.name.includes(rawQ) ||
+            (ic.aliases && ic.aliases.some(a => a.includes(rawQ))) ||
+            (ic.tags && ic.tags.some(t => t.toLowerCase().includes(rawQ)))
+          )
+          .slice(0, 120);
+      }
+
+      grid.innerHTML = '';
+      if (!matches.length) {
+        grid.innerHTML = `<span style="grid-column:1/-1; color:var(--muted); font-size:0.82rem; padding:8px;">${t('iconsNoneFound')}</span>`;
+        return;
+      }
+
+      const selectedSet = new Set(selectedIcons.map(ic => ic.name));
+      for (const ic of matches) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-btn' + (selectedSet.has(ic.name) ? ' selected' : '');
+        btn.title = t('iconAddTitle', { name: ic.name });
+        btn.innerHTML = `<span class="mdi mdi-${ic.name}"></span>`;
+        btn.addEventListener('click', async () => {
+          selectedIcons.push(ic);
+          renderSelectedIconsBar();
+          renderIconGrid();
+          if (document.fonts) {
+            await document.fonts.load(`${el('iconSize').value}px "Material Design Icons"`);
+          }
+          renderPreview();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderSelectedIconsBar() {
+      const bar = el('selectedIconsBar');
+      bar.innerHTML = '';
+      el('iconStatus').textContent = selectedIcons.length
+        ? t('iconsSelected', { n: selectedIcons.length })
+        : t('iconsEmpty');
+      el('btnClearIcon').disabled = selectedIcons.length === 0;
+
+      selectedIcons.forEach((ic, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'icon-chip';
+        chip.title = t('iconRemoveTitle');
+        chip.innerHTML = `<span class="mdi mdi-${ic.name}"></span> ${ic.name} <span>×</span>`;
+        chip.addEventListener('click', () => {
+          selectedIcons.splice(idx, 1);
+          renderSelectedIconsBar();
+          renderIconGrid();
+          renderPreview();
+        });
+        bar.appendChild(chip);
+      });
+    }
+
+    function log(msg) {
+      const t = new Date().toLocaleTimeString('cs-CZ');
+      const logEl = el('log');
+      logEl.textContent += `[${t}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setStatusKey(key, params = {}, cls = '') {
+      lastStatusKey = key;
+      lastStatusParams = params;
+      lastStatusCls = cls;
+      const s = el('status');
+      s.textContent = t(key, params);
+      s.className = 'status' + (cls ? ' ' + cls : '');
+    }
+
+    function toHex(dv) {
+      const out = [];
+      for (let i = 0; i < dv.byteLength; i++) {
+        out.push(dv.getUint8(i).toString(16).padStart(2, '0'));
+      }
+      return out.join(' ');
+    }
+
+    function renderPreview() {
+      const h = parseInt(el('headWidth').value, 10);
+      const vOff = parseInt(el('verticalOffset').value, 10) || 0;
+      const bMargin = Math.max(0, parseInt(el('borderMargin').value, 10) || 0);
+      const hasBorder = el('chkBorder').checked;
+      const autoLen = el('chkAutoLength').checked;
+
+      const rawText = el('labelText').value;
+      const lines = rawText.split('\n');
+      const hasText = lines.some(l => l.trim().length > 0);
+      const fontSize = parseInt(el('fontSize').value, 10) || 24;
+      const bold = el('chkBold').checked ? 'bold ' : '';
+      const family = el('fontFamily').value;
+      const align = el('textAlign').value;
+
+      // Změření šířky textu
+      let textW = 0;
+      if (hasText) {
+        ctx.font = `${bold}${fontSize}px ${family}`;
+        for (const line of lines) {
+          textW = Math.max(textW, Math.ceil(ctx.measureText(line).width));
+        }
+      }
+
+      // Změření QR kódu
+      let qrObj = null;
+      let qrSize = 0;
+      let qrCell = 0;
+      let qrCount = 0;
+      const qrStr = el('qrText').value.trim();
+      if (qrStr && typeof qrcode === 'function') {
+        try {
+          qrObj = qrcode(0, 'M');
+          qrObj.addData(qrStr);
+          qrObj.make();
+          qrCount = qrObj.getModuleCount();
+          const qrBox = h - (hasBorder ? 2 * bMargin + 8 : 8);
+          qrCell = Math.max(1, Math.floor(qrBox / qrCount));
+          qrSize = qrCell * qrCount;
+        } catch {
+          qrObj = null;
+        }
+      }
+
+      // Změření ikon
+      const iconSize = Math.max(16, Math.min(360, parseInt(el('iconSize').value, 10) || 88));
+      const iconCircle = el('chkIconCircle').checked;
+      const circleR = iconCircle
+        ? Math.min(Math.floor(h / 2) - 4, Math.floor(iconSize * 0.68) + 4)
+        : 0;
+      const iconSlotW = iconCircle ? circleR * 2 : iconSize;
+      const iconGap = 8;
+      const iconPos = el('iconPos').value;
+      const iconsW = selectedIcons.length > 0
+        ? selectedIcons.length * iconSlotW + (selectedIcons.length - 1) * iconGap
+        : 0;
+
+      // Výpočet šířky obsahu a plátna
+      const blockGap = 12;
+      const blocks = [];
+      if (qrObj) blocks.push('qr');
+      if (iconPos === 'left' && iconsW > 0) blocks.push('icons');
+      if (hasText) blocks.push('text');
+      if (iconPos === 'right' && iconsW > 0) blocks.push('icons');
+
+      const totalContentW =
+        (qrObj ? qrSize : 0) +
+        iconsW +
+        textW +
+        Math.max(0, blocks.length - 1) * blockGap;
+
+      const sidePad = hasBorder ? Math.max(8, bMargin + 4) : 4;
+      let w;
+      if (autoLen) {
+        w = Math.max(48, Math.min(1200, Math.ceil((totalContentW + sidePad * 2) / 8) * 8));
+        el('labelLength').value = w;
+      } else {
+        w = Math.max(48, Math.min(1200, parseInt(el('labelLength').value, 10) || 240));
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+
+      const edgeMode = el('edgeMode').value;
+      const threshold = Math.max(80, Math.min(210, parseInt(el('bwThreshold').value, 10) || 155));
+      const scale = edgeMode === 'smooth' ? 2 : 1;
+
+      const off = document.createElement('canvas');
+      off.width = w * scale;
+      off.height = h * scale;
+      const octx = off.getContext('2d');
+      octx.scale(scale, scale);
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+
+      const invert = el('chkInvert').checked;
+      octx.fillStyle = invert ? '#000000' : '#ffffff';
+      octx.fillRect(0, 0, w, h);
+
+      const fg = invert ? '#ffffff' : '#000000';
+      octx.fillStyle = fg;
+      octx.strokeStyle = fg;
+
+      if (hasBorder) {
+        octx.lineWidth = 2;
+        octx.strokeRect(2, bMargin + vOff, w - 4, h - 2 * bMargin);
+      }
+
+      // Počáteční X pro vycentrování obsahu (nebo zarovnání při pevné šířce)
+      let curX = Math.max(sidePad, Math.floor((w - totalContentW) / 2));
+      if (!autoLen && align === 'left') curX = sidePad;
+      if (!autoLen && align === 'right') curX = Math.max(sidePad, w - sidePad - totalContentW);
+
+      for (const blk of blocks) {
+        if (blk === 'qr') {
+          const oy = Math.floor((h - qrSize) / 2) + vOff;
+          for (let r = 0; r < qrCount; r++) {
+            for (let c = 0; c < qrCount; c++) {
+              if (qrObj.isDark(r, c)) {
+                octx.fillRect(curX + c * qrCell, oy + r * qrCell, qrCell, qrCell);
+              }
+            }
+          }
+          curX += qrSize + blockGap;
+        } else if (blk === 'icons') {
+          const drawIconSize = iconCircle ? Math.min(iconSize, Math.floor(circleR * 1.32)) : iconSize;
+          octx.font = `${drawIconSize}px "Material Design Icons"`;
+          octx.textBaseline = 'middle';
+          octx.textAlign = 'center';
+          selectedIcons.forEach((ic, idx) => {
+            const glyph = String.fromCodePoint(parseInt(ic.codepoint, 16));
+            const ix = curX + idx * (iconSlotW + iconGap) + iconSlotW / 2;
+            const iy = h / 2 + vOff;
+            octx.fillText(glyph, ix, iy);
+            if (iconCircle) {
+              octx.beginPath();
+              octx.arc(ix, iy, circleR, 0, Math.PI * 2);
+              octx.lineWidth = 3;
+              octx.stroke();
+            }
+          });
+          curX += iconsW + blockGap;
+        } else if (blk === 'text') {
+          octx.font = `${bold}${fontSize}px ${family}`;
+          octx.textBaseline = 'middle';
+          octx.textAlign = align;
+          const lineHeight = fontSize * 1.18;
+          const totalH = lines.length * lineHeight;
+          const startY = (h - totalH) / 2 + lineHeight / 2 + vOff;
+          const maxTextW = Math.max(20, w - curX - sidePad);
+          const drawW = autoLen ? textW : maxTextW;
+          let textX = curX + drawW / 2;
+          if (align === 'left') textX = curX;
+          if (align === 'right') textX = curX + drawW;
+
+          lines.forEach((line, idx) => {
+            octx.fillText(line, textX, startY + idx * lineHeight, drawW);
+          });
+          curX += drawW + blockGap;
+        }
+      }
+
+      // Převzorkování do finálního 1-bit plátna
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(off, 0, 0, w, h);
+
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      if (edgeMode === 'atkinson') {
+        const gray = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+        }
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            const oldP = gray[idx];
+            const newP = oldP < threshold ? 0 : 255;
+            const err = (oldP - newP) / 8;
+            gray[idx] = newP;
+            if (x + 1 < w) gray[idx + 1] += err;
+            if (x + 2 < w) gray[idx + 2] += err;
+            if (y + 1 < h) {
+              if (x - 1 >= 0) gray[idx + w - 1] += err;
+              gray[idx + w] += err;
+              if (x + 1 < w) gray[idx + w + 1] += err;
+            }
+            if (y + 2 < h) gray[idx + 2 * w] += err;
+            const p = idx * 4;
+            d[p] = d[p + 1] = d[p + 2] = newP;
+            d[p + 3] = 255;
+          }
+        }
+      } else {
+        const t = edgeMode === 'sharp' ? 128 : threshold;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const v = lum < t ? 0 : 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+          d[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      const mmW = (w / 8).toFixed(1);
+      const mmH = (h / 8).toFixed(1);
+      el('previewMeta').textContent = t('previewMeta', { w, h, mmW, mmH });
+    }
+
+    function canvasToMonoBytes() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const rot = parseInt(el('rotation').value, 10);
+      const img = ctx.getImageData(0, 0, w, h).data;
+
+      const isBlack = (x, y) => {
+        const i = (y * w + x) * 4;
+        return img[i] < 128;
+      };
+
+      let outW, outH;
+      if (rot === 90 || rot === 270) {
+        outW = h;
+        outH = w;
+      } else {
+        outW = w;
+        outH = h;
+      }
+
+      const bytesPerRow = Math.ceil(outW / 8);
+      const buffer = new Uint8Array(bytesPerRow * outH);
+
+      for (let y = 0; y < outH; y++) {
+        for (let x = 0; x < outW; x++) {
+          let sx = x, sy = y;
+          if (rot === 90) {
+            sx = y;
+            sy = h - 1 - x;
+          } else if (rot === 270) {
+            sx = w - 1 - y;
+            sy = x;
+          }
+          if (isBlack(sx, sy)) {
+            const byteIdx = y * bytesPerRow + (x >> 3);
+            buffer[byteIdx] |= (0x80 >> (x & 7));
+          }
+        }
+      }
+
+      return { buffer, bytesPerRow, outH };
+    }
+
+    async function writeChunked(char, data) {
+      const reliable = el('bleMode').value === 'reliable' && char.properties.write;
+      const chunkSize = reliable ? 48 : 20;
+      const delayMs = reliable ? 25 : 30;
+
+      for (let offset = 0; offset < data.length; offset += chunkSize) {
+        const chunk = data.slice(offset, offset + chunkSize);
+        if (reliable) {
+          await char.writeValueWithResponse(chunk);
+        } else if (char.properties.writeWithoutResponse) {
+          await char.writeValueWithoutResponse(chunk);
+        } else {
+          await char.writeValueWithResponse(chunk);
+        }
+        if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
+      }
+    }
+
+    async function getSelectedWriteChar() {
+      const charUuid = el('bleChannel').value;
+      if (activeChars[charUuid]) return activeChars[charUuid];
+      const serviceUuid = SERVICE_MAP[charUuid];
+      const service = await server.getPrimaryService(serviceUuid);
+      const ch = await service.getCharacteristic(charUuid);
+      activeChars[charUuid] = ch;
+      return ch;
+    }
+
+    el('btnConnect').addEventListener('click', async () => {
+      if (!navigator.bluetooth) {
+        setStatusKey('statusNoWebBt', {}, 'err');
+        return;
+      }
+      try {
+        setStatusKey('statusSearching');
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'PPG_' }],
+          optionalServices: OPTIONAL_SERVICES
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+          setStatusKey('statusPrinterDisconnected', {}, 'warn');
+          el('btnDisconnect').disabled = true;
+          el('btnPrint').disabled = true;
+          el('btnFeed').disabled = true;
+          el('btnBattery').disabled = true;
+          activeChars = {};
+        });
+
+        server = await device.gatt.connect();
+        setStatusKey('statusConnected', { name: device.name }, 'ok');
+        el('btnDisconnect').disabled = false;
+        el('btnPrint').disabled = false;
+        el('btnFeed').disabled = false;
+        el('btnBattery').disabled = false;
+        log(`Connected to ${device.name}`);
+
+        // Enable notifications on FF01 and 2AF0
+        for (const [sUuid, cUuid] of [
+          ['0000ff00-0000-1000-8000-00805f9b34fb', '0000ff01-0000-1000-8000-00805f9b34fb'],
+          ['000018f0-0000-1000-8000-00805f9b34fb', '00002af0-0000-1000-8000-00805f9b34fb']
+        ]) {
+          try {
+            const svc = await server.getPrimaryService(sUuid);
+            const ch = await svc.getCharacteristic(cUuid);
+            await ch.startNotifications();
+            ch.addEventListener('characteristicvaluechanged', (ev) => {
+              const dv = ev.target.value;
+              log(`RX [${cUuid.slice(4, 8)}]: ${toHex(dv)}`);
+            });
+          } catch {}
+        }
+      } catch (e) {
+        if (e.name !== 'NotFoundError') {
+          setStatusKey('statusConnectErr', { msg: e.message }, 'err');
+          log(`Error: ${e.message}`);
+        } else {
+          setStatusKey('statusSelectionCancelled', {}, 'warn');
+        }
+      }
+    });
+
+    el('btnDisconnect').addEventListener('click', () => {
+      if (device && device.gatt.connected) device.gatt.disconnect();
+    });
+
+    el('btnBattery').addEventListener('click', async () => {
+      try {
+        const ch = await getSelectedWriteChar();
+        await writeChunked(ch, new Uint8Array([0x10, 0xff, 0x50, 0xf1]), 20, 0);
+        log('TX: Battery query (10 ff 50 f1)');
+      } catch (e) {
+        log(`Error: ${e.message}`);
+      }
+    });
+
+    el('btnFeed').addEventListener('click', async () => {
+      try {
+        const ch = await getSelectedWriteChar();
+        await writeChunked(ch, new Uint8Array([0x1b, 0x4a, 0x30]), 20, 0);
+        log('TX: Feed paper (1b 4a 30)');
+      } catch (e) {
+        log(`Error: ${e.message}`);
+      }
+    });
+
+    el('btnPrint').addEventListener('click', async () => {
+      try {
+        el('btnPrint').disabled = true;
+        setStatusKey('statusSending');
+        const ch = await getSelectedWriteChar();
+        const density = parseInt(el('density').value, 10);
+        const mode = el('protocolMode').value;
+        const feedMm = Math.max(0, Math.min(35, parseInt(el('cutterFeedMm').value, 10) || 0));
+        const feedRows = feedMm * 8;
+        const copies = Math.max(1, Math.min(20, parseInt(el('copyCount').value, 10) || 1));
+        const gapMm = Math.max(0, Math.min(20, parseInt(el('copyGapMm').value, 10) || 0));
+        const gapRows = gapMm * 8;
+        const drawCutMark = el('chkCutMark').checked;
+        const { buffer, bytesPerRow, outH } = canvasToMonoBytes();
+
+        // Sestavení pásu pro N kopií za sebou
+        const cutMarkRows = (copies > 1 && drawCutMark && gapRows >= 4) ? 1 : 0;
+        const singleBlockRows = outH + (copies > 1 ? gapRows : 0);
+        const allCopiesRows = copies * outH + (copies - 1) * gapRows;
+        const totalRows = allCopiesRows + feedRows;
+
+        const xL = bytesPerRow & 0xff;
+        const xH = (bytesPerRow >> 8) & 0xff;
+        const yL = totalRows & 0xff;
+        const yH = (totalRows >> 8) & 0xff;
+
+        log(`Print: ${copies}× (${bytesPerRow * 8}×${outH} px) + feed ${feedMm} mm, mode=${mode}`);
+
+        // 1. Sytost + inicializace
+        if (mode === 'p10') {
+          await writeChunked(ch, new Uint8Array([0x10, 0xff, 0x10, 0x00, density]));
+          await writeChunked(ch, new Uint8Array([0x10, 0xff, 0xf1, 0x02]));
+        } else {
+          await writeChunked(ch, new Uint8Array([0x10, 0xff, 0xfe, 0x01]));
+        }
+
+        // 2. GS v 0 hlavička + kopie + prázdné řádky pro posun za řezačku
+        const header = new Uint8Array([0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH]);
+        const payload = new Uint8Array(header.length + bytesPerRow * totalRows);
+        payload.set(header, 0);
+
+        let rowOffset = 0;
+        for (let c = 0; c < copies; c++) {
+          payload.set(buffer, header.length + rowOffset * bytesPerRow);
+          rowOffset += outH;
+          if (c < copies - 1) {
+            if (cutMarkRows > 0) {
+              const midRow = rowOffset + Math.floor(gapRows / 2);
+              const markStart = header.length + midRow * bytesPerRow;
+              // Přerušovaná čárka pro střih (každý druhý bajt 0xAA)
+              for (let b = 0; b < bytesPerRow; b++) {
+                payload[markStart + b] = 0xaa;
+              }
+            }
+            rowOffset += gapRows;
+          }
+        }
+        await writeChunked(ch, payload);
+
+        // 3. Konec tisku / posun
+        if (mode === 'p10') {
+          await writeChunked(ch, new Uint8Array([0x10, 0xff, 0xf1, 0x45]));
+        } else {
+          await writeChunked(ch, new Uint8Array([0x1b, 0x4a, 0x40]));
+        }
+
+        setStatusKey('statusSent', {}, 'ok');
+        log('TX: Print complete.');
+      } catch (e) {
+        setStatusKey('statusPrintErr', { msg: e.message }, 'err');
+        log(`Print error: ${e.message}`);
+      } finally {
+        el('btnPrint').disabled = false;
+      }
+    });
+
+    el('btnClearLog').addEventListener('click', () => { el('log').textContent = ''; });
+
+    el('iconSearch').addEventListener('input', renderIconGrid);
+    el('btnClearIcon').addEventListener('click', () => {
+      selectedIcons = [];
+      renderSelectedIconsBar();
+      renderIconGrid();
+      renderPreview();
+    });
+
+    el('labelLength').addEventListener('input', () => {
+      el('chkAutoLength').checked = false;
+      el('labelPreset').value = 'custom';
+    });
+
+    el('labelPreset').addEventListener('change', () => {
+      const val = el('labelPreset').value;
+      if (val !== 'custom') {
+        const [h, w] = val.split('x');
+        el('headWidth').value = h;
+        el('labelLength').value = w;
+        el('chkAutoLength').checked = false;
+        renderPreview();
+      }
+    });
+
+    ['labelText', 'fontSize', 'fontFamily', 'textAlign', 'qrText', 'chkBold', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
+      .forEach(id => {
+        el(id).addEventListener('input', renderPreview);
+        el(id).addEventListener('change', renderPreview);
+      });
+
+    el('btnLang').addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'cs' : 'en');
+    });
+
+    applyLanguage(currentLang);
+    loadMdiCatalog();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderPreview);
+    }
+  </script>
+</body>
+</html>
