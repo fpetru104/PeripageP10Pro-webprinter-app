@@ -381,6 +381,12 @@
               </div>
             </div>
           </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px;">
+            <span style="font-size:0.8rem; color:var(--muted);" data-i18n="lblIconSizeQuick">Quick size:</span>
+            <button type="button" class="secondary icon-size-preset" data-size="64" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconSmall">Small (64 px)</button>
+            <button type="button" class="icon-size-preset" data-size="88" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconLarge">Large (88 px)</button>
+            <button type="button" class="secondary icon-size-preset" data-size="104" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconXL">XL (104 px)</button>
+          </div>
           <div id="iconGrid" class="icon-grid">
             <span style="grid-column:1/-1; color:var(--muted); font-size:0.82rem; padding:8px;" data-i18n="loadingIcons">Loading 7,447 icons catalog…</span>
           </div>
@@ -612,6 +618,10 @@
         phIconSearch: 'e.g. wifi, power, usb, lightbulb...',
         lblIconPos: 'Position',
         lblIconSize: 'Size (px)',
+        lblIconSizeQuick: 'Quick size:',
+        btnIconSmall: 'Small (64 px)',
+        btnIconLarge: 'Large (88 px)',
+        btnIconXL: 'XL (104 px)',
         loadingIcons: 'Loading 7,447 icons catalog…',
         btnClearIcons: 'Clear all',
         iconsEmpty: 'Selected icons: 0 (click an icon to add)',
@@ -704,6 +714,10 @@
         phIconSearch: 'Např. wifi, power, usb, lightbulb...',
         lblIconPos: 'Pozice',
         lblIconSize: 'Velikost (px)',
+        lblIconSizeQuick: 'Rychlá velikost:',
+        btnIconSmall: 'Malá / původní (64 px)',
+        btnIconLarge: 'Velká (88 px)',
+        btnIconXL: 'XL (104 px)',
         loadingIcons: 'Načítám katalog 7 447 ikon…',
         btnClearIcons: 'Odebrat všechny',
         iconsEmpty: 'Vybrané ikony: 0 (kliknutím na ikonu ji přidáš)',
@@ -1416,6 +1430,28 @@
         el(id).addEventListener('input', renderPreview);
         el(id).addEventListener('change', renderPreview);
       });
+
+    function syncIconSizePresetButtons() {
+      const cur = parseInt(el('iconSize').value, 10);
+      document.querySelectorAll('.icon-size-preset').forEach(btn => {
+        const s = parseInt(btn.getAttribute('data-size'), 10);
+        if (s === cur) {
+          btn.classList.remove('secondary');
+        } else {
+          btn.classList.add('secondary');
+        }
+      });
+    }
+
+    document.querySelectorAll('.icon-size-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el('iconSize').value = btn.getAttribute('data-size');
+        syncIconSizePresetButtons();
+        renderPreview();
+      });
+    });
+
+    el('iconSize').addEventListener('input', syncIconSizePresetButtons);
 
     el('btnLang').addEventListener('click', () => {
       applyLanguage(currentLang === 'en' ? 'cs' : 'en');
