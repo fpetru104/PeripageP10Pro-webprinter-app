@@ -337,6 +337,13 @@
 
         <div class="row">
           <div class="field">
+            <label for="layoutDir" data-i18n="lblLayoutDir">Label layout</label>
+            <select id="layoutDir">
+              <option value="horizontal" selected data-i18n="optLayoutH">Horizontal (side by side)</option>
+              <option value="vertical" data-i18n="optLayoutV">Vertical (stacked top-to-bottom)</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="textAlign" data-i18n="lblAlign">Text alignment</label>
             <select id="textAlign">
               <option value="center" data-i18n="optCenter">Center</option>
@@ -344,10 +351,11 @@
               <option value="right" data-i18n="optRight">Right</option>
             </select>
           </div>
-          <div class="field">
-            <label for="qrText" data-i18n="lblQr">QR code (optional, e.g. URL or text)</label>
-            <input type="text" id="qrText" data-i18n-placeholder="phQr" placeholder="Leave empty for no QR" />
-          </div>
+        </div>
+
+        <div class="field">
+          <label for="qrText" data-i18n="lblQr">QR code (optional, e.g. URL or text)</label>
+          <input type="text" id="qrText" data-i18n-placeholder="phQr" placeholder="Leave empty for no QR" />
         </div>
 
         <div class="checkbox-row">
@@ -384,8 +392,8 @@
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px;">
             <span style="font-size:0.8rem; color:var(--muted);" data-i18n="lblIconSizeQuick">Quick size:</span>
             <button type="button" class="secondary icon-size-preset" data-size="64" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconSmall">Small (64 px)</button>
-            <button type="button" class="icon-size-preset" data-size="88" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconLarge">Large (88 px)</button>
-            <button type="button" class="secondary icon-size-preset" data-size="104" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconXL">XL (104 px)</button>
+            <button type="button" class="icon-size-preset" data-size="88" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconLarge">Medium (88 px)</button>
+            <button type="button" class="secondary icon-size-preset" data-size="104" style="padding:3px 10px; font-size:0.78rem;" data-i18n="btnIconXL">Large (104 px)</button>
           </div>
           <div id="iconGrid" class="icon-grid">
             <span style="grid-column:1/-1; color:var(--muted); font-size:0.82rem; padding:8px;" data-i18n="loadingIcons">Loading 7,447 icons catalog…</span>
@@ -602,6 +610,9 @@
         grpSerif: 'Serif / Handwriting',
         optPlayfair: 'Playfair Display (elegant)',
         optCaveat: 'Caveat (handwritten)',
+        lblLayoutDir: 'Label layout',
+        optLayoutH: 'Horizontal (side by side)',
+        optLayoutV: 'Vertical (stacked top-to-bottom)',
         lblAlign: 'Text alignment',
         optCenter: 'Center',
         optLeft: 'Left',
@@ -620,8 +631,8 @@
         lblIconSize: 'Size (px)',
         lblIconSizeQuick: 'Quick size:',
         btnIconSmall: 'Small (64 px)',
-        btnIconLarge: 'Large (88 px)',
-        btnIconXL: 'XL (104 px)',
+        btnIconLarge: 'Medium (88 px)',
+        btnIconXL: 'Large (104 px)',
         loadingIcons: 'Loading 7,447 icons catalog…',
         btnClearIcons: 'Clear all',
         iconsEmpty: 'Selected icons: 0 (click an icon to add)',
@@ -698,6 +709,9 @@
         grpSerif: 'Patková / Psací',
         optPlayfair: 'Playfair Display (elegantní)',
         optCaveat: 'Caveat (ručně psané)',
+        lblLayoutDir: 'Rozložení štítku',
+        optLayoutH: 'Horizontální (vedle sebe)',
+        optLayoutV: 'Vertikální (pod sebou)',
         lblAlign: 'Zarovnání textu',
         optCenter: 'Na střed',
         optLeft: 'Doleva',
@@ -715,9 +729,9 @@
         lblIconPos: 'Pozice',
         lblIconSize: 'Velikost (px)',
         lblIconSizeQuick: 'Rychlá velikost:',
-        btnIconSmall: 'Malá / původní (64 px)',
-        btnIconLarge: 'Velká (88 px)',
-        btnIconXL: 'XL (104 px)',
+        btnIconSmall: 'Small (64 px)',
+        btnIconLarge: 'Medium (88 px)',
+        btnIconXL: 'Large (104 px)',
         loadingIcons: 'Načítám katalog 7 447 ikon…',
         btnClearIcons: 'Odebrat všechny',
         iconsEmpty: 'Vybrané ikony: 0 (kliknutím na ikonu ji přidáš)',
@@ -933,7 +947,8 @@
     }
 
     function renderPreview() {
-      const h = parseInt(el('headWidth').value, 10);
+      const headPx = parseInt(el('headWidth').value, 10);
+      const isVert = el('layoutDir').value === 'vertical';
       const vOff = parseInt(el('verticalOffset').value, 10) || 0;
       const bMargin = Math.max(0, parseInt(el('borderMargin').value, 10) || 0);
       const hasBorder = el('chkBorder').checked;
@@ -946,9 +961,11 @@
       const bold = el('chkBold').checked ? 'bold ' : '';
       const family = el('fontFamily').value;
       const align = el('textAlign').value;
+      const lineHeight = fontSize * 1.18;
 
-      // Změření šířky textu
+      // Measure text
       let textW = 0;
+      const textH = hasText ? Math.ceil(lines.length * lineHeight) : 0;
       if (hasText) {
         ctx.font = `${bold}${fontSize}px ${family}`;
         for (const line of lines) {
@@ -956,7 +973,7 @@
         }
       }
 
-      // Změření QR kódu
+      // Measure QR code
       let qrObj = null;
       let qrSize = 0;
       let qrCell = 0;
@@ -969,7 +986,7 @@
           qrObj.make();
           qrCount = qrObj.getModuleCount();
           const minQuiet = Math.max(24, hasBorder ? 2 * bMargin + 12 : 24);
-          const qrBox = Math.max(40, h - minQuiet);
+          const qrBox = Math.max(40, headPx - minQuiet);
           qrCell = Math.max(2, Math.floor(qrBox / qrCount));
           qrSize = qrCell * qrCount;
         } catch {
@@ -977,47 +994,63 @@
         }
       }
 
-      // Změření ikon
+      // Measure icons
       const iconSize = Math.max(16, Math.min(360, parseInt(el('iconSize').value, 10) || 88));
       const iconCircle = el('chkIconCircle').checked;
       const circleR = iconCircle
-        ? Math.min(Math.floor(h / 2) - 4, Math.floor(iconSize * 0.68) + 4)
+        ? Math.min(Math.floor(headPx / 2) - 4, Math.floor(iconSize * 0.68) + 4)
         : 0;
-      const iconSlotW = iconCircle ? circleR * 2 : iconSize;
+      const iconSlot = iconCircle ? circleR * 2 : iconSize;
       const iconGap = 8;
       const iconPos = el('iconPos').value;
-      const iconsW = selectedIcons.length > 0
-        ? selectedIcons.length * iconSlotW + (selectedIcons.length - 1) * iconGap
+      const iconsSpan = selectedIcons.length > 0
+        ? selectedIcons.length * iconSlot + (selectedIcons.length - 1) * iconGap
         : 0;
 
-      // Výpočet šířky obsahu a plátna
+      // Build ordered content blocks
       const blockGap = 12;
       const blocks = [];
       if (qrObj) blocks.push('qr');
-      if (iconPos === 'left' && iconsW > 0) blocks.push('icons');
+      if (iconPos === 'left' && iconsSpan > 0) blocks.push('icons');
       if (hasText) blocks.push('text');
-      if (iconPos === 'right' && iconsW > 0) blocks.push('icons');
-
-      const totalContentW =
-        (qrObj ? qrSize : 0) +
-        iconsW +
-        textW +
-        Math.max(0, blocks.length - 1) * blockGap;
+      if (iconPos === 'right' && iconsSpan > 0) blocks.push('icons');
 
       const sidePad = hasBorder ? Math.max(8, bMargin + 4) : 4;
-      let w;
-      if (autoLen) {
-        w = Math.max(48, Math.min(1200, Math.ceil((totalContentW + sidePad * 2) / 8) * 8));
-        el('labelLength').value = w;
+      let w, h;
+
+      if (isVert) {
+        w = headPx;
+        const totalContentH =
+          (qrObj ? qrSize : 0) +
+          iconsSpan +
+          textH +
+          Math.max(0, blocks.length - 1) * blockGap;
+        if (autoLen) {
+          h = Math.max(48, Math.min(1200, Math.ceil((totalContentH + sidePad * 2) / 8) * 8));
+          el('labelLength').value = h;
+        } else {
+          h = Math.max(48, Math.min(1200, parseInt(el('labelLength').value, 10) || 240));
+        }
       } else {
-        w = Math.max(48, Math.min(1200, parseInt(el('labelLength').value, 10) || 240));
+        h = headPx;
+        const totalContentW =
+          (qrObj ? qrSize : 0) +
+          iconsSpan +
+          textW +
+          Math.max(0, blocks.length - 1) * blockGap;
+        if (autoLen) {
+          w = Math.max(48, Math.min(1200, Math.ceil((totalContentW + sidePad * 2) / 8) * 8));
+          el('labelLength').value = w;
+        } else {
+          w = Math.max(48, Math.min(1200, parseInt(el('labelLength').value, 10) || 240));
+        }
       }
 
       canvas.width = w;
       canvas.height = h;
 
       const edgeMode = el('edgeMode').value;
-      const threshold = Math.max(80, Math.min(210, parseInt(el('bwThreshold').value, 10) || 155));
+      const threshold = Math.max(80, Math.min(210, parseInt(el('bwThreshold').value, 10) || 135));
       const scale = edgeMode === 'smooth' ? 2 : 1;
 
       const off = document.createElement('canvas');
@@ -1038,55 +1071,112 @@
 
       if (hasBorder) {
         octx.lineWidth = 2;
-        octx.strokeRect(2, bMargin + vOff, w - 4, h - 2 * bMargin);
+        if (isVert) {
+          octx.strokeRect(bMargin + vOff, 2, w - 2 * bMargin, h - 4);
+        } else {
+          octx.strokeRect(2, bMargin + vOff, w - 4, h - 2 * bMargin);
+        }
       }
 
-      // Počáteční X pro vycentrování obsahu (nebo zarovnání při pevné šířce)
-      let curX = Math.max(sidePad, Math.floor((w - totalContentW) / 2));
-      if (!autoLen && align === 'left') curX = sidePad;
-      if (!autoLen && align === 'right') curX = Math.max(sidePad, w - sidePad - totalContentW);
-
       let qrDrawPos = null;
-      for (const blk of blocks) {
-        if (blk === 'qr') {
-          const oy = Math.floor((h - qrSize) / 2) + vOff;
-          qrDrawPos = { x: curX, y: oy };
-          curX += qrSize + blockGap;
-        } else if (blk === 'icons') {
-          const drawIconSize = iconCircle ? Math.min(iconSize, Math.floor(circleR * 1.32)) : iconSize;
-          octx.font = `${drawIconSize}px "Material Design Icons"`;
-          octx.textBaseline = 'middle';
-          octx.textAlign = 'center';
-          selectedIcons.forEach((ic, idx) => {
-            const glyph = String.fromCodePoint(parseInt(ic.codepoint, 16));
-            const ix = curX + idx * (iconSlotW + iconGap) + iconSlotW / 2;
-            const iy = h / 2 + vOff;
-            octx.fillText(glyph, ix, iy);
-            if (iconCircle) {
-              octx.beginPath();
-              octx.arc(ix, iy, circleR, 0, Math.PI * 2);
-              octx.lineWidth = 3;
-              octx.stroke();
-            }
-          });
-          curX += iconsW + blockGap;
-        } else if (blk === 'text') {
-          octx.font = `${bold}${fontSize}px ${family}`;
-          octx.textBaseline = 'middle';
-          octx.textAlign = align;
-          const lineHeight = fontSize * 1.18;
-          const totalH = lines.length * lineHeight;
-          const startY = (h - totalH) / 2 + lineHeight / 2 + vOff;
-          const maxTextW = Math.max(20, w - curX - sidePad);
-          const drawW = autoLen ? textW : maxTextW;
-          let textX = curX + drawW / 2;
-          if (align === 'left') textX = curX;
-          if (align === 'right') textX = curX + drawW;
 
-          lines.forEach((line, idx) => {
-            octx.fillText(line, textX, startY + idx * lineHeight, drawW);
-          });
-          curX += drawW + blockGap;
+      if (isVert) {
+        const totalContentH =
+          (qrObj ? qrSize : 0) +
+          iconsSpan +
+          textH +
+          Math.max(0, blocks.length - 1) * blockGap;
+        let curY = Math.max(sidePad, Math.floor((h - totalContentH) / 2));
+        const cx = Math.floor(w / 2) + vOff;
+
+        for (const blk of blocks) {
+          if (blk === 'qr') {
+            const ox = Math.floor((w - qrSize) / 2) + vOff;
+            qrDrawPos = { x: ox, y: curY };
+            curY += qrSize + blockGap;
+          } else if (blk === 'icons') {
+            const drawIconSize = iconCircle
+              ? Math.min(iconSize, Math.floor(circleR * 1.32))
+              : Math.min(iconSize, w - (hasBorder ? 2 * bMargin + 4 : 4));
+            octx.font = `${drawIconSize}px "Material Design Icons"`;
+            octx.textBaseline = 'middle';
+            octx.textAlign = 'center';
+            selectedIcons.forEach((ic, idx) => {
+              const glyph = String.fromCodePoint(parseInt(ic.codepoint, 16));
+              const iy = curY + idx * (iconSlot + iconGap) + iconSlot / 2;
+              octx.fillText(glyph, cx, iy);
+              if (iconCircle) {
+                octx.beginPath();
+                octx.arc(cx, iy, circleR, 0, Math.PI * 2);
+                octx.lineWidth = 3;
+                octx.stroke();
+              }
+            });
+            curY += iconsSpan + blockGap;
+          } else if (blk === 'text') {
+            octx.font = `${bold}${fontSize}px ${family}`;
+            octx.textBaseline = 'middle';
+            octx.textAlign = align;
+            const maxTextW = Math.max(20, w - sidePad * 2);
+            let textX = cx;
+            if (align === 'left') textX = sidePad + vOff;
+            if (align === 'right') textX = w - sidePad + vOff;
+            lines.forEach((line, idx) => {
+              octx.fillText(line, textX, curY + idx * lineHeight + lineHeight / 2, maxTextW);
+            });
+            curY += textH + blockGap;
+          }
+        }
+      } else {
+        const totalContentW =
+          (qrObj ? qrSize : 0) +
+          iconsSpan +
+          textW +
+          Math.max(0, blocks.length - 1) * blockGap;
+        let curX = Math.max(sidePad, Math.floor((w - totalContentW) / 2));
+        if (!autoLen && align === 'left') curX = sidePad;
+        if (!autoLen && align === 'right') curX = Math.max(sidePad, w - sidePad - totalContentW);
+
+        for (const blk of blocks) {
+          if (blk === 'qr') {
+            const oy = Math.floor((h - qrSize) / 2) + vOff;
+            qrDrawPos = { x: curX, y: oy };
+            curX += qrSize + blockGap;
+          } else if (blk === 'icons') {
+            const drawIconSize = iconCircle ? Math.min(iconSize, Math.floor(circleR * 1.32)) : iconSize;
+            octx.font = `${drawIconSize}px "Material Design Icons"`;
+            octx.textBaseline = 'middle';
+            octx.textAlign = 'center';
+            selectedIcons.forEach((ic, idx) => {
+              const glyph = String.fromCodePoint(parseInt(ic.codepoint, 16));
+              const ix = curX + idx * (iconSlot + iconGap) + iconSlot / 2;
+              const iy = h / 2 + vOff;
+              octx.fillText(glyph, ix, iy);
+              if (iconCircle) {
+                octx.beginPath();
+                octx.arc(ix, iy, circleR, 0, Math.PI * 2);
+                octx.lineWidth = 3;
+                octx.stroke();
+              }
+            });
+            curX += iconsSpan + blockGap;
+          } else if (blk === 'text') {
+            octx.font = `${bold}${fontSize}px ${family}`;
+            octx.textBaseline = 'middle';
+            octx.textAlign = align;
+            const totalH = lines.length * lineHeight;
+            const startY = (h - totalH) / 2 + lineHeight / 2 + vOff;
+            const maxTextW = Math.max(20, w - curX - sidePad);
+            const drawW = autoLen ? textW : maxTextW;
+            let textX = curX + drawW / 2;
+            if (align === 'left') textX = curX;
+            if (align === 'right') textX = curX + drawW;
+
+            lines.forEach((line, idx) => {
+              octx.fillText(line, textX, startY + idx * lineHeight, drawW);
+            });
+            curX += drawW + blockGap;
+          }
         }
       }
 
@@ -1154,7 +1244,8 @@
     function canvasToMonoBytes() {
       const w = canvas.width;
       const h = canvas.height;
-      const rot = parseInt(el('rotation').value, 10);
+      const isVert = el('layoutDir').value === 'vertical';
+      const rot = isVert ? 0 : parseInt(el('rotation').value, 10);
       const img = ctx.getImageData(0, 0, w, h).data;
 
       const isBlack = (x, y) => {
@@ -1425,7 +1516,7 @@
       }
     });
 
-    ['labelText', 'fontSize', 'fontFamily', 'textAlign', 'qrText', 'chkBold', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
+    ['labelText', 'fontSize', 'fontFamily', 'layoutDir', 'textAlign', 'qrText', 'chkBold', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
       .forEach(id => {
         el(id).addEventListener('input', renderPreview);
         el(id).addEventListener('change', renderPreview);
