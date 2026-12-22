@@ -1145,14 +1145,16 @@
             curY += iconsSpan + blockGap;
           } else if (blk === 'text') {
             octx.font = `${bold}${fontSize}px ${family}`;
-            octx.textBaseline = 'middle';
+            octx.textBaseline = 'alphabetic';
             octx.textAlign = align;
             const maxTextW = Math.max(20, w - sidePad * 2);
             let textX = cx;
             if (align === 'left') textX = sidePad + vOff;
             if (align === 'right') textX = w - sidePad + vOff;
+            const m0 = octx.measureText(lines[0] || 'M');
+            const asc0 = m0.actualBoundingBoxAscent ?? fontSize * 0.72;
             lines.forEach((line, idx) => {
-              octx.fillText(line, textX, curY + idx * lineHeight + lineHeight / 2, maxTextW);
+              octx.fillText(line, textX, curY + asc0 + idx * lineHeight, maxTextW);
             });
             curY += textH + blockGap;
           }
@@ -1192,10 +1194,14 @@
             curX += iconsSpan + blockGap;
           } else if (blk === 'text') {
             octx.font = `${bold}${fontSize}px ${family}`;
-            octx.textBaseline = 'middle';
+            octx.textBaseline = 'alphabetic';
             octx.textAlign = align;
-            const totalH = lines.length * lineHeight;
-            const startY = (h - totalH) / 2 + lineHeight / 2 + vOff;
+            const m0 = octx.measureText(lines[0] || 'M');
+            const mLast = octx.measureText(lines[lines.length - 1] || 'M');
+            const asc0 = m0.actualBoundingBoxAscent ?? fontSize * 0.72;
+            const descLast = mLast.actualBoundingBoxDescent ?? fontSize * 0.15;
+            const visualH = (lines.length - 1) * lineHeight + asc0 + descLast;
+            const baseline0 = (h - visualH) / 2 + asc0 + vOff;
             const maxTextW = Math.max(20, w - curX - sidePad);
             const drawW = autoLen ? textW : maxTextW;
             let textX = curX + drawW / 2;
@@ -1203,7 +1209,7 @@
             if (align === 'right') textX = curX + drawW;
 
             lines.forEach((line, idx) => {
-              octx.fillText(line, textX, startY + idx * lineHeight, drawW);
+              octx.fillText(line, textX, baseline0 + idx * lineHeight, drawW);
             });
             curX += drawW + blockGap;
           }
