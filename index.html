@@ -6,7 +6,7 @@
   <title>PeriPage P10 Pro – Web Label Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -301,12 +301,22 @@
 
         <div class="row">
           <div class="field">
-            <label for="fontSize" data-i18n="lblFontSize">Font size (px)</label>
-            <input type="number" id="fontSize" value="28" min="10" max="80" />
+            <label for="fontSize" data-i18n="lblFontSize">Font size</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="fontSize" value="28" min="8" max="200" style="flex:1;" />
+              <button type="button" id="btnPeripage52" class="secondary" style="padding:7px 10px; font-size:0.78rem; white-space:nowrap;" data-i18n="btnPeripage52">PeriPage 52</button>
+            </div>
+            <label class="check" style="margin-top:4px; font-size:0.8rem; color:var(--muted);">
+              <input type="checkbox" id="chkPeripageScale" /> <span data-i18n="chkPeripageScale">PeriPage app scale (52 ≈ 100 px)</span>
+            </label>
           </div>
           <div class="field">
             <label for="fontFamily" data-i18n="lblFont">Font</label>
             <select id="fontFamily">
+              <optgroup label="PeriPage Style" data-i18n-group="grpPeripage">
+                <option value="'Nunito', Arial, sans-serif" data-i18n="optNunito">PeriPage Rounded (Nunito)</option>
+                <option value="'Fredoka', Arial, sans-serif" data-i18n="optFredoka">PeriPage Playful (Fredoka)</option>
+              </optgroup>
               <optgroup label="Sans-serif (modern)" data-i18n-group="grpSans">
                 <option value="'Roboto', Arial, sans-serif">Roboto</option>
                 <option value="'Roboto Condensed', Arial, sans-serif" data-i18n="optRobotoCond">Roboto Condensed (narrow)</option>
@@ -599,8 +609,13 @@
         statusPrintErr: 'Print error: {msg}',
         secDesign: '1. Label Design',
         lblText: 'Label text (supports multiple lines)',
-        lblFontSize: 'Font size (px)',
+        lblFontSize: 'Font size',
+        btnPeripage52: 'PeriPage 52',
+        chkPeripageScale: 'PeriPage app scale (52 ≈ 100 px)',
         lblFont: 'Font',
+        grpPeripage: 'PeriPage Style',
+        optNunito: 'PeriPage Rounded (Nunito)',
+        optFredoka: 'PeriPage Playful (Fredoka)',
         grpSans: 'Sans-serif (modern)',
         optRobotoCond: 'Roboto Condensed (narrow)',
         optVerdana: 'Verdana (wide, high legibility)',
@@ -700,8 +715,13 @@
         statusPrintErr: 'Chyba tisku: {msg}',
         secDesign: '1. Návrh štítku',
         lblText: 'Text štítku (podporuje více řádků)',
-        lblFontSize: 'Velikost písma (px)',
+        lblFontSize: 'Velikost písma',
+        btnPeripage52: 'PeriPage 52',
+        chkPeripageScale: 'PeriPage měřítko (52 ≈ 100 px)',
         lblFont: 'Písmo',
+        grpPeripage: 'PeriPage styl',
+        optNunito: 'PeriPage Rounded (Nunito)',
+        optFredoka: 'PeriPage Playful (Fredoka)',
         grpSans: 'Bezpatková (moderní)',
         optRobotoCond: 'Roboto Condensed (úzké)',
         optVerdana: 'Verdana (široké, dobře čitelné)',
@@ -966,7 +986,8 @@
         ? [rawText.replace(/\r?\n+/g, ' ').trim()]
         : rawText.split('\n');
       const hasText = lines.some(l => l.trim().length > 0);
-      const fontSize = parseInt(el('fontSize').value, 10) || 24;
+      const rawFontSize = parseInt(el('fontSize').value, 10) || 24;
+      const fontSize = el('chkPeripageScale').checked ? Math.round(rawFontSize * 1.92) : rawFontSize;
       const bold = el('chkBold').checked ? 'bold ' : '';
       const family = el('fontFamily').value;
       const align = el('textAlign').value;
@@ -1525,7 +1546,14 @@
       }
     });
 
-    ['labelText', 'fontSize', 'fontFamily', 'layoutDir', 'textAlign', 'qrText', 'chkBold', 'chkUppercase', 'chkSingleLine', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
+    el('btnPeripage52').addEventListener('click', () => {
+      el('fontFamily').value = "'Nunito', Arial, sans-serif";
+      el('chkPeripageScale').checked = true;
+      el('fontSize').value = 52;
+      renderPreview();
+    });
+
+    ['labelText', 'fontSize', 'chkPeripageScale', 'fontFamily', 'layoutDir', 'textAlign', 'qrText', 'chkBold', 'chkUppercase', 'chkSingleLine', 'chkBorder', 'chkIconCircle', 'chkInvert', 'chkAutoLength', 'headWidth', 'labelLength', 'verticalOffset', 'borderMargin', 'iconPos', 'iconSize', 'edgeMode', 'bwThreshold']
       .forEach(id => {
         el(id).addEventListener('input', renderPreview);
         el(id).addEventListener('change', renderPreview);
