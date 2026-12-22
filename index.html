@@ -426,7 +426,21 @@
           <div id="previewMeta" class="preview-meta">280 × 96 px (35 × 12 mm @ 203 dpi)</div>
         </div>
 
-        <div class="row" style="margin-top:12px;">
+        <div class="row">
+          <div class="field">
+            <label for="bleMode" data-i18n="lblBleMode">BLE write reliability</label>
+            <select id="bleMode">
+              <option value="reliable" selected data-i18n="optReliable">With ACK (WriteWithResponse, row-aligned)</option>
+              <option value="fast" data-i18n="optFast">No ACK (WriteWithoutResponse, 20 B)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="packetDelayMs" data-i18n="lblPacketDelay">Packet delay (ms, 0–50)</label>
+            <input type="number" id="packetDelayMs" value="6" min="0" max="50" step="1" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:0;">
           <div class="field">
             <label for="labelPreset" data-i18n="lblPreset">Label size preset</label>
             <select id="labelPreset">
@@ -438,13 +452,7 @@
               <option value="custom" data-i18n="optCustom">Custom size</option>
             </select>
           </div>
-          <div class="field">
-            <label for="bleMode" data-i18n="lblBleMode">BLE write reliability</label>
-            <select id="bleMode">
-              <option value="reliable" selected data-i18n="optReliable">With ACK (WriteWithResponse, row-aligned)</option>
-              <option value="fast" data-i18n="optFast">No ACK (WriteWithoutResponse, 20 B)</option>
-            </select>
-          </div>
+          <div class="field"></div>
         </div>
 
         <div class="row">
@@ -664,6 +672,7 @@
         lblPreset: 'Label size preset',
         optCustom: 'Custom size',
         lblBleMode: 'BLE write reliability',
+        lblPacketDelay: 'Packet delay (ms, 0–50)',
         optReliable: 'With ACK (WriteWithResponse, row-aligned)',
         optFast: 'No ACK (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Label height / printhead (px)',
@@ -770,6 +779,7 @@
         lblPreset: 'Předvolba rozměru štítku',
         optCustom: 'Vlastní rozměr',
         lblBleMode: 'Spolehlivost BLE zápisu',
+        lblPacketDelay: 'Pauza paketů (ms, 0–50)',
         optReliable: 'S potvrzením (WriteWithResponse, po řádcích)',
         optFast: 'Bez potvrzení (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Výška štítku / hlava (px)',
@@ -1328,7 +1338,8 @@
         // Align chunk size to whole raster rows within the 100-byte BLE MTU
         chunkSize = Math.floor(96 / rowBytes) * rowBytes;
       }
-      const delayMs = reliable ? 14 : 28;
+      const delayEl = parseInt(el('packetDelayMs').value, 10);
+      const delayMs = reliable ? (isNaN(delayEl) ? 6 : Math.max(0, Math.min(50, delayEl))) : 28;
 
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const chunk = data.slice(offset, offset + chunkSize);
