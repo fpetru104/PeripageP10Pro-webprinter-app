@@ -435,8 +435,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="packetDelayMs" data-i18n="lblPacketDelay">Packet delay (ms, 0–50)</label>
-            <input type="number" id="packetDelayMs" value="6" min="0" max="50" step="1" />
+            <label for="packetDelayMs" data-i18n="lblPacketDelay">Packet delay (ms, 15–50)</label>
+            <input type="number" id="packetDelayMs" value="25" min="10" max="60" step="1" />
           </div>
         </div>
 
@@ -473,7 +473,7 @@
         <div class="row">
           <div class="field">
             <label for="verticalOffset" data-i18n="lblVOffset">Vertical offset (px, − up / + down)</label>
-            <input type="number" id="verticalOffset" value="0" min="-40" max="40" step="1" />
+            <input type="number" id="verticalOffset" value="12" min="-40" max="40" step="1" />
           </div>
           <div class="field">
             <label for="borderMargin" data-i18n="lblBMargin">Border margin (px)</label>
@@ -594,6 +594,9 @@
     let mdiIcons = [];
     let selectedIcons = [];
     let pendingBatteryQuery = false;
+    let ff03Active = false;
+    let ff03Credits = 0;
+    let ff03Waiters = [];
     let currentLang = localStorage.getItem('pp_lang') || 'en';
     let lastStatusKey = 'statusDisconnected';
     let lastStatusParams = {};
@@ -672,7 +675,7 @@
         lblPreset: 'Label size preset',
         optCustom: 'Custom size',
         lblBleMode: 'BLE write reliability',
-        lblPacketDelay: 'Packet delay (ms, 0–50)',
+        lblPacketDelay: 'Packet delay (ms, 15–50)',
         optReliable: 'With ACK (WriteWithResponse, row-aligned)',
         optFast: 'No ACK (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Label height / printhead (px)',
@@ -779,7 +782,7 @@
         lblPreset: 'Předvolba rozměru štítku',
         optCustom: 'Vlastní rozměr',
         lblBleMode: 'Spolehlivost BLE zápisu',
-        lblPacketDelay: 'Pauza paketů (ms, 0–50)',
+        lblPacketDelay: 'Pauza paketů (ms, 15–50)',
         optReliable: 'S potvrzením (WriteWithResponse, po řádcích)',
         optFast: 'Bez potvrzení (WriteWithoutResponse, 20 B)',
         lblHeadWidth: 'Výška štítku / hlava (px)',
@@ -1331,18 +1334,47 @@
       return { buffer, bytesPerRow, outH };
     }
 
+    function grantFf03Credits(n) {
+      ff03Credits = Math.min(4, ff03Credits + n);
+      while (ff03Credits > 0 && ff03Waiters.length > 0) {
+        const resolve = ff03Waiters.shift();
+        resolve();
+      }
+    }
+
+    function waitForFf03Credit(timeoutMs = 250) {
+      if (!ff03Active || ff03Credits > 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          const idx = ff03Waiters.indexOf(done);
+          if (idx !== -1) ff03Waiters.splice(idx, 1);
+          resolve();
+        }, timeoutMs);
+        function done() {
+          clearTimeout(timer);
+          resolve();
+        }
+        ff03Waiters.push(done);
+      });
+    }
+
     async function writeChunked(char, data, rowBytes = 0) {
       const reliable = el('bleMode').value === 'reliable' && char.properties.write;
-      let chunkSize = reliable ? 90 : 20;
-      if (reliable && rowBytes > 0 && rowBytes <= 96) {
-        // Align chunk size to whole raster rows within the 100-byte BLE MTU
-        chunkSize = Math.floor(96 / rowBytes) * rowBytes;
+      let chunkSize = reliable ? 45 : 20;
+      if (reliable && rowBytes > 0 && rowBytes <= 48) {
+        // Align chunk size to whole raster rows (e.g. 45 B = 3 rows @ 120 px)
+        chunkSize = Math.floor(48 / rowBytes) * rowBytes;
       }
       const delayEl = parseInt(el('packetDelayMs').value, 10);
-      const delayMs = reliable ? (isNaN(delayEl) ? 6 : Math.max(0, Math.min(50, delayEl))) : 28;
+      const delayMs = reliable ? (isNaN(delayEl) ? 25 : Math.max(10, Math.min(60, delayEl))) : 28;
+      const useCredits = ff03Active && char.uuid.startsWith('0000ff02');
 
       for (let offset = 0; offset < data.length; offset += chunkSize) {
         const chunk = data.slice(offset, offset + chunkSize);
+        if (useCredits) {
+          await waitForFf03Credit();
+          if (ff03Credits > 0) ff03Credits--;
+        }
         if (reliable) {
           await char.writeValueWithResponse(chunk);
         } else if (char.properties.writeWithoutResponse) {
@@ -1379,6 +1411,8 @@
         device.addEventListener('gattserverdisconnected', () => {
           setStatusKey('statusPrinterDisconnected', {}, 'warn');
           updateBatteryPill(null);
+          ff03Active = false;
+          ff03Credits = 0;
           el('btnDisconnect').disabled = true;
           el('btnPrint').disabled = true;
           el('btnFeed').disabled = true;
@@ -1387,12 +1421,29 @@
         });
 
         server = await device.gatt.connect();
+        ff03Active = false;
+        ff03Credits = 0;
         setStatusKey('statusConnected', { name: device.name }, 'ok');
         el('btnDisconnect').disabled = false;
         el('btnPrint').disabled = false;
         el('btnFeed').disabled = false;
         el('btnBattery').disabled = false;
         log(`Connected to ${device.name}`);
+
+        // Enable FF03 credit-based flow control notifications
+        try {
+          const ff00 = await server.getPrimaryService('0000ff00-0000-1000-8000-00805f9b34fb');
+          const ff03 = await ff00.getCharacteristic('0000ff03-0000-1000-8000-00805f9b34fb');
+          await ff03.startNotifications();
+          ff03Active = true;
+          ff03.addEventListener('characteristicvaluechanged', (ev) => {
+            const dv = ev.target.value;
+            if (dv.byteLength >= 2 && dv.getUint8(0) === 0x01) {
+              grantFf03Credits(dv.getUint8(1));
+            }
+          });
+          log('FF03 flow control enabled');
+        } catch {}
 
         // Enable notifications on FF01 and 2AF0
         for (const [sUuid, cUuid] of [
