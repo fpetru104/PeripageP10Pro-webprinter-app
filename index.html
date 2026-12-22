@@ -6,7 +6,7 @@
   <title>PeriPage P10 Pro – Web Label Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dosis:wght@600;700;800&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Quicksand:wght@600;700&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -307,15 +307,17 @@
               <button type="button" id="btnPeripage52" class="secondary" style="padding:7px 10px; font-size:0.78rem; white-space:nowrap;" data-i18n="btnPeripage52">PeriPage 52</button>
             </div>
             <label class="check" style="margin-top:4px; font-size:0.8rem; color:var(--muted);">
-              <input type="checkbox" id="chkPeripageScale" /> <span data-i18n="chkPeripageScale">PeriPage app scale (52 ≈ 100 px)</span>
+              <input type="checkbox" id="chkPeripageScale" /> <span data-i18n="chkPeripageScale">PeriPage app scale (52 ≈ 81 px)</span>
             </label>
           </div>
           <div class="field">
             <label for="fontFamily" data-i18n="lblFont">Font</label>
             <select id="fontFamily">
               <optgroup label="PeriPage Style" data-i18n-group="grpPeripage">
-                <option value="'Nunito', Arial, sans-serif" data-i18n="optNunito">PeriPage Rounded (Nunito)</option>
+                <option value="'Dosis', Arial, sans-serif" data-i18n="optDosis">PeriPage Narrow Rounded (Dosis)</option>
                 <option value="'Fredoka', Arial, sans-serif" data-i18n="optFredoka">PeriPage Playful (Fredoka)</option>
+                <option value="'Quicksand', Arial, sans-serif" data-i18n="optQuicksand">PeriPage Soft (Quicksand)</option>
+                <option value="'Nunito', Arial, sans-serif" data-i18n="optNunito">PeriPage Wide (Nunito)</option>
               </optgroup>
               <optgroup label="Sans-serif (modern)" data-i18n-group="grpSans">
                 <option value="'Roboto', Arial, sans-serif">Roboto</option>
@@ -436,7 +438,7 @@
           </div>
           <div class="field">
             <label for="packetDelayMs" data-i18n="lblPacketDelay">Packet delay (ms, 15–50)</label>
-            <input type="number" id="packetDelayMs" value="25" min="10" max="60" step="1" />
+            <input type="number" id="packetDelayMs" value="15" min="5" max="60" step="1" />
           </div>
         </div>
 
@@ -622,11 +624,13 @@
         lblText: 'Label text (supports multiple lines)',
         lblFontSize: 'Font size',
         btnPeripage52: 'PeriPage 52',
-        chkPeripageScale: 'PeriPage app scale (52 ≈ 100 px)',
+        chkPeripageScale: 'PeriPage app scale (52 ≈ 81 px)',
         lblFont: 'Font',
         grpPeripage: 'PeriPage Style',
-        optNunito: 'PeriPage Rounded (Nunito)',
+        optDosis: 'PeriPage Narrow Rounded (Dosis)',
         optFredoka: 'PeriPage Playful (Fredoka)',
+        optQuicksand: 'PeriPage Soft (Quicksand)',
+        optNunito: 'PeriPage Wide (Nunito)',
         grpSans: 'Sans-serif (modern)',
         optRobotoCond: 'Roboto Condensed (narrow)',
         optVerdana: 'Verdana (wide, high legibility)',
@@ -729,11 +733,13 @@
         lblText: 'Text štítku (podporuje více řádků)',
         lblFontSize: 'Velikost písma',
         btnPeripage52: 'PeriPage 52',
-        chkPeripageScale: 'PeriPage měřítko (52 ≈ 100 px)',
+        chkPeripageScale: 'PeriPage měřítko (52 ≈ 81 px)',
         lblFont: 'Písmo',
         grpPeripage: 'PeriPage styl',
-        optNunito: 'PeriPage Rounded (Nunito)',
+        optDosis: 'PeriPage Narrow Rounded (Dosis)',
         optFredoka: 'PeriPage Playful (Fredoka)',
+        optQuicksand: 'PeriPage Soft (Quicksand)',
+        optNunito: 'PeriPage Wide (Nunito)',
         grpSans: 'Bezpatková (moderní)',
         optRobotoCond: 'Roboto Condensed (úzké)',
         optVerdana: 'Verdana (široké, dobře čitelné)',
@@ -1000,7 +1006,7 @@
         : rawText.split('\n');
       const hasText = lines.some(l => l.trim().length > 0);
       const rawFontSize = parseInt(el('fontSize').value, 10) || 24;
-      const fontSize = el('chkPeripageScale').checked ? Math.round(rawFontSize * 1.92) : rawFontSize;
+      const fontSize = el('chkPeripageScale').checked ? Math.round(rawFontSize * 1.56) : rawFontSize;
       const bold = el('chkBold').checked ? 'bold ' : '';
       const family = el('fontFamily').value;
       const align = el('textAlign').value;
@@ -1342,7 +1348,7 @@
       }
     }
 
-    function waitForFf03Credit(timeoutMs = 250) {
+    function waitForFf03Credit(timeoutMs = 2000) {
       if (!ff03Active || ff03Credits > 0) return Promise.resolve();
       return new Promise((resolve) => {
         const timer = setTimeout(() => {
@@ -1360,13 +1366,13 @@
 
     async function writeChunked(char, data, rowBytes = 0) {
       const reliable = el('bleMode').value === 'reliable' && char.properties.write;
-      let chunkSize = reliable ? 45 : 20;
-      if (reliable && rowBytes > 0 && rowBytes <= 48) {
-        // Align chunk size to whole raster rows (e.g. 45 B = 3 rows @ 120 px)
-        chunkSize = Math.floor(48 / rowBytes) * rowBytes;
+      let chunkSize = reliable ? 60 : 20;
+      if (reliable && rowBytes > 0 && rowBytes <= 64) {
+        // Align chunk size to whole raster rows (e.g. 60 B = 4 rows @ 120 px)
+        chunkSize = Math.floor(64 / rowBytes) * rowBytes;
       }
       const delayEl = parseInt(el('packetDelayMs').value, 10);
-      const delayMs = reliable ? (isNaN(delayEl) ? 25 : Math.max(10, Math.min(60, delayEl))) : 28;
+      const delayMs = reliable ? (isNaN(delayEl) ? 15 : Math.max(5, Math.min(60, delayEl))) : 28;
       const useCredits = ff03Active && char.uuid.startsWith('0000ff02');
 
       for (let offset = 0; offset < data.length; offset += chunkSize) {
@@ -1615,7 +1621,7 @@
     });
 
     el('btnPeripage52').addEventListener('click', () => {
-      el('fontFamily').value = "'Nunito', Arial, sans-serif";
+      el('fontFamily').value = "'Dosis', Arial, sans-serif";
       el('chkPeripageScale').checked = true;
       el('fontSize').value = 52;
       renderPreview();
